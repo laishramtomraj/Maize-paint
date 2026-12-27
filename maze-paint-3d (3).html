@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Maze Paint</title>
+  <style>
+    :root {
+      --cream: #fffbe8;
+      --slate: #3a4654;
+      --plum: #7c4e72;
+      --easy: #22c55e;
+      --medium: #3b82f6;
+      --hard: #4f46e5;
+      --gold: #f59e0b;
+      --coral: #ff6b5a;
+      --text-dark: #2d2530;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      color: var(--text-dark);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.22s ease;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ==================== HOME SCREEN ==================== */
+    #homeScreen {
+      background: var(--cream);
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .home-banner {
+      position: relative;
+      width: 100%;
+      min-height: 206px;
+      height: 36vh;
+      max-height: 276px;
+      background: linear-gradient(155deg, #9d174d 0%, #701a4a 60%, #4c1d3d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px 44px;
+      text-align: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .banner-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .banner-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: #ffffff;
+      color: var(--plum);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), 0 6px 14px rgba(0, 0, 0, 0.08);
+      transition: transform 0.08s ease;
+    }
+
+    .circle-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .banner-title {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+      margin-top: 8px;
+    }
+
+    .banner-sub {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(13px, 2.8vw, 15px);
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 330px;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+
+    .star-badge-btn {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: #ffffff;
+      color: #f59e0b;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home-body {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 24px 24px;
+      z-index: 4;
+    }
+
+    .mascot-wrap {
+      margin-top: -52px;
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(45, 37, 48, 0.14);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mascot-wrap.pop { transform: scale(1.08); }
+
+    .diff-title {
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--hard);
+      margin-top: 12px;
+    }
+
+    .diff-slider-wrap {
+      width: 100%;
+      max-width: 340px;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diff-track {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      background: #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(45, 37, 48, 0.08), inset 0 2px 4px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .diff-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--hard);
+      transition: width 0.22s ease, background-color 0.2s ease;
+    }
+
+    .diff-thumb {
+      position: absolute;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 5px 12px rgba(45, 37, 48, 0.16);
+      transform: translate(-50%, -50%);
+      transition: left 0.22s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .diff-thumb-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--hard);
+    }
+
+    .diff-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .diff-label-btn {
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9e96a3;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .diff-label-btn.active {
+      color: var(--text-dark);
+      background: rgba(45, 37, 48, 0.08);
+    }
+
+    .play-row {
+      margin-top: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .play-btn {
+      flex: 1;
+      max-width: 230px;
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 22px 15px;
+      background: var(--hard);
+      color: #ffffff;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+      transition: transform 0.08s ease;
+    }
+
+    .play-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .play-btn-main { font-size: 26px; font-weight: 900; letter-spacing: 0.06em; }
+    .play-btn-sub { font-size: 12px; font-weight: 800; opacity: 0.92; margin-top: 3px; }
+
+    .help-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 0;
+      background: #915a8b;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 25px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #6e3f69;
+    }
+
+    .home-hills {
+      width: 100%;
+      height: 50px;
+      background: #fcebd2;
+      border-top-left-radius: 50% 22px;
+      border-top-right-radius: 50% 22px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9e8c78;
+    }
+
+    /* ==================== GAME SCREEN ==================== */
+    #gameScreen {
+      background: var(--cream);
+      justify-content: space-between;
+    }
+
+    .game-hud {
+      width: 100%;
+      max-width: 780px;
+      padding: 12px 16px 4px;
+      display: grid;
+      grid-template-columns: 46px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .diff-pill {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: #4f46e5;
+      padding: 3px 14px;
+      border-radius: 999px;
+    }
+
+    .level-heading {
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 900;
+      color: var(--plum);
+      line-height: 1.05;
+    }
+
+    .par-meter { font-size: 11px; font-weight: 800; color: #7d7266; white-space: nowrap; }
+
+    .hud-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-pill-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 0;
+      background: #ffffff;
+      color: var(--plum);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.09);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.09); }
+    .mini-pill-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #3730a3;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      max-width: 340px;
+      height: 8px;
+      background: #e9e0cb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 2px auto 0;
+      flex-shrink: 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--coral);
+      transition: width 0.14s ease-out;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 10px 14px 12px;
+    }
+
+    #gameCanvas {
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      transition: opacity 0.22s ease;
+    }
+
+    #gameCanvas:active { cursor: grabbing; }
+    #gameCanvas.transitioning { opacity: 0; }
+
+    .praise-toast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.65);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      text-align: center;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+    }
+
+    .praise-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .praise-word {
+      font-size: clamp(34px, 8vw, 54px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      -webkit-text-stroke: 3px #2d2530;
+      text-shadow: 0 6px 0 #2d2530;
+      white-space: nowrap;
+    }
+
+    .praise-sub {
+      margin-top: 8px;
+      display: inline-block;
+      background: #2d2530;
+      color: #fffbe8;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .hint-fab {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(180deg, #ffd43b 0%, #f59f00 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c77b00, 0 8px 18px rgba(245, 159, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+    }
+
+    .hint-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      background: #22c55e;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 2px solid var(--cream);
+    }
+
+    .bottom-status {
+      width: 100%;
+      padding: 0 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #7d7266;
+      flex-shrink: 0;
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 37, 48, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.visible { display: flex; }
+
+    .modal-card {
+      background: var(--cream);
+      border-radius: 22px;
+      padding: 24px 24px 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+      border: 4px solid #ffffff;
+    }
+
+    .modal-card h2 { font-size: 24px; font-weight: 900; color: var(--plum); margin-bottom: 10px; }
+    .modal-card p { font-size: 14px; font-weight: 600; color: #6b616e; line-height: 1.45; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+    .btn-3d {
+      flex: 1;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .btn-primary { background: var(--easy); color: #ffffff; }
+    .btn-secondary { background: #ffffff; color: var(--plum); }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+
+    .toggle-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .toggle-btn.on { background: var(--easy); color: #ffffff; }
+
+    @media (max-width: 560px) {
+      .game-hud { padding: 10px 10px 4px; }
+      .mini-pill-btn span { display: none; }
+      .hint-fab { right: 12px; bottom: 14px; width: 52px; height: 52px; }
+    }
+
+    /* ===== Theme: cream, plum, coral, gold. 8px spacing ===== */
+    :root { --plum: #6d3163; --easy: #a86b00; --medium: #d94432; --hard: #6d3163; --coral: #ff6b5a; --gold: #f2a900; --soft: 0 8px 24px rgba(75,28,66,.14); }
+    .home-banner { background: radial-gradient(circle at 50% 20%, #a34c8c, #6d3163 55%, #3f1a3b); }
+    .circle-btn, .mini-pill-btn, .btn-secondary, .toggle-btn { background: linear-gradient(#fff, #fbecd3); color: var(--plum); box-shadow: 0 4px 0 #dcc29a, var(--soft); }
+    .circle-btn:active, .mini-pill-btn:active, .btn-3d:active, .toggle-btn:active, .help-btn:active, .hint-fab:active { transform: translateY(3px); box-shadow: 0 1px 0 #b99a70; }
+    .play-btn, .help-btn, .btn-primary, .toggle-btn.on, .mini-pill-btn.active { background-image: linear-gradient(rgba(255,255,255,.24), rgba(0,0,0,.08)); color: #fff; border-radius: 16px; }
+    .help-btn, .mini-pill-btn.active { background-color: var(--plum); }
+    .btn-primary, .toggle-btn.on { background-color: var(--medium); }
+    .help-btn { box-shadow: 0 4px 0 #3f1a3b, var(--soft); }
+    .star-badge-btn { color: #a86b00; }
+    .diff-track::before { content: ""; position: absolute; inset: -8px 0; }
+    .diff-label-btn { min-height: 44px; min-width: 72px; color: #6f5a69; }
+    .diff-label-btn.active { background: #fff; color: var(--plum); box-shadow: var(--soft); }
+    .home-hills { background: #f6e3bf; color: #765c45; }
+    .game-hud { padding: 8px 16px; gap: 8px; border-bottom: 1px solid #ead7b3; }
+    .hud-center { gap: 4px; min-width: 0; }
+    .diff-pill { font-size: 11px; padding: 2px 8px; box-shadow: var(--soft); }
+    .level-heading { font-size: clamp(24px, 8vw, 36px); letter-spacing: -.02em; white-space: nowrap; }
+    .par-meter { color: #7a5a17; }
+    .hud-right-tools { gap: 8px; }
+    .mini-pill-btn { min-width: 44px; height: 44px; justify-content: center; font-size: 14px; border-radius: 16px; }
+    .toggle-btn, .btn-3d { min-height: 44px; min-width: 72px; border-radius: 16px; }
+    .modal-card { border-radius: 24px; box-shadow: 0 24px 64px rgba(50,16,44,.35); }
+    .setting-row { border-radius: 16px; padding: 8px 16px; margin-bottom: 8px; }
+    .progress-wrap { position: relative; height: 24px; margin-top: 8px; background: #f0dfbd; box-shadow: inset 0 2px 4px rgba(75,28,66,.18); max-width: min(340px, calc(100% - 32px)); }
+    .progress-bar { transition: width .35s cubic-bezier(.22,1,.36,1); background-image: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); background-size: 200% 100%; animation: sheen 2.4s linear infinite; }
+    @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+    .progress-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #3b1736; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+    .stage-wrap { background: radial-gradient(ellipse at 50% 48%, #ffd9a8 0%, rgba(255,209,190,.5) 40%, rgba(120,50,100,.1) 100%); margin-top: 8px; }
+    #gameCanvas { border-radius: 16px; box-shadow: 0 4px 0 #c9a672, 0 16px 40px rgba(75,28,66,.32); }
+    .bottom-status { font-size: 11px; color: #765c6d; padding: 8px 16px; border-top: 1px solid #ead7b3; }
+    .hint-fab { background: linear-gradient(#ffd45a, #e99a00); color: #4a2341; }
+    .hint-badge { background: var(--plum); }
+    @media (max-width: 370px) { .game-hud { padding: 8px; gap: 4px; } .hud-right-tools { gap: 4px; } .level-heading { font-size: 20px; } .par-meter { font-size: 9px; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HOME SCREEN ==================== -->
+  <section id="homeScreen" class="screen">
+    <div class="home-banner">
+      <canvas class="banner-bg-canvas" id="bannerCanvas"></canvas>
+      <div class="banner-top">
+        <button type="button" class="circle-btn" id="homeStatsBtn" title="Stats" aria-label="Stats">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        </button>
+        <button type="button" class="circle-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <div class="banner-title">MAZE PAINT</div>
+      <div class="banner-sub">Zero-trap mazes — mathematically solvable from every single tile!</div>
+      <button type="button" class="star-badge-btn" id="clearedBadge" title="Levels Cleared">★</button>
+    </div>
+
+    <div class="home-body">
+      <div class="mascot-wrap" id="mascotWrap"></div>
+      <div class="diff-title" id="homeDiffTitle">HARD</div>
+
+      <div class="diff-slider-wrap">
+        <div class="diff-track" id="diffTrack" role="slider" aria-label="Difficulty" aria-valuemin="0" aria-valuemax="2" aria-valuenow="2">
+          <div class="diff-fill" id="diffFill"></div>
+          <div class="diff-thumb" id="diffThumb">
+            <div class="diff-thumb-dot" id="diffThumbDot"></div>
+          </div>
+        </div>
+        <div class="diff-labels">
+          <button type="button" class="diff-label-btn" data-diff="0">Easy</button>
+          <button type="button" class="diff-label-btn" data-diff="1">Medium</button>
+          <button type="button" class="diff-label-btn active" data-diff="2">Hard</button>
+        </div>
+      </div>
+
+      <div class="play-row">
+        <button type="button" class="play-btn" id="playBtn">
+          <span class="play-btn-main">PLAY</span>
+          <span class="play-btn-sub" id="playLevelSub">Level 1</span>
+        </button>
+        <button type="button" class="help-btn" id="helpBtn" aria-label="How to play">?</button>
+      </div>
+    </div>
+
+    <div class="home-hills">∞ Unlimited Zero-Trap Levels • Strongly Connected • Auto-Next</div>
+  </section>
+
+  <!-- ==================== GAMEPLAY SCREEN ==================== -->
+  <section id="gameScreen" class="screen hidden">
+    <header class="game-hud">
+      <button type="button" class="circle-btn" id="backHomeBtn" aria-label="Back to menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <div class="hud-center">
+        <div class="diff-pill" id="gameDiffPill">HARD</div>
+        <div class="level-heading" id="gameLevelHeading">Level 1</div>
+        <div class="par-meter" id="parMeter"></div>
+      </div>
+
+      <div class="hud-right-tools">
+        <button type="button" class="mini-pill-btn" id="aiBtn" title="Toggle Auto-Play AI">🤖 <span>AI</span></button>
+        <button type="button" class="mini-pill-btn" id="undoBtn" title="Undo (Z)">↶ <span>Undo</span></button>
+        <button type="button" class="mini-pill-btn" id="resetBtn" title="Restart (R)">↻ <span>Reset</span></button>
+      </div>
+    </header>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+      <span class="progress-text" id="progressText">0%</span>
+    </div>
+
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" aria-label="Maze Paint crisp 3D board"></canvas>
+
+      <div class="praise-toast" id="praiseToast">
+        <div class="praise-word" id="praiseWord">FANTASTIC!</div>
+        <div class="praise-sub" id="praiseSub">Next level…</div>
+      </div>
+
+      <button type="button" class="hint-fab" id="hintBtn" title="Show Hint (H)" aria-label="Show Hint">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2v.3h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+        <span class="hint-badge">FREE</span>
+      </button>
+    </main>
+
+    <footer class="bottom-status">
+      <span id="pctStatus">0% Painted</span>
+      <span>•</span>
+      <span id="movesStatus">0 Moves</span>
+      <span>•</span>
+      <span id="hintStatus">Verified Zero-Trap</span>
+    </footer>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <h2>Settings</h2>
+      <div class="setting-row">
+        <span>Sound Effects</span>
+        <button type="button" class="toggle-btn on" id="sndToggle">ON</button>
+      </div>
+      <div class="setting-row">
+        <span>Roll Speed</span>
+        <button type="button" class="toggle-btn on" id="speedToggle">FAST</button>
+      </div>
+      <div class="setting-row">
+        <span>New Maze</span>
+        <button type="button" class="toggle-btn" id="skipLevelBtn">SKIP</button>
+      </div>
+      <div class="modal-actions" style="margin-top: 14px;">
+        <button type="button" class="btn-3d btn-primary" id="closeSettingsBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal-card">
+      <h2>How to Play</h2>
+      <p>Swipe (or use Arrow keys / WASD) to roll wall-to-wall and paint every slate square! Every maze is strictly verified to have <strong>zero dead-end traps</strong>—you can always finish from anywhere. At 100%, it celebrates and jumps straight to the next level. Tap <strong>AI</strong> to watch it play itself!</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-3d btn-primary" id="closeHelpBtn">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal-card">
+      <h2>Your Progress</h2>
+      <p id="statsBody">Levels Cleared: 0</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-3d btn-secondary" id="resetProgressBtn">Reset</button>
+        <button type="button" class="btn-3d btn-primary" id="closeStatsBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // DIFFICULTY TIERS & PALETTES
+      // ============================================================
+      const DIFFS = [
+        { id: 'easy',   label: 'EASY',   color: '#a86b00', fillPct: '14%', thumbLeft: '14%', boards: [[6, 7], [7, 8], [7, 9]], minStops: 8, grow: [12, 35], lo: 24, hi: 85, extra: 0.35 },
+        { id: 'medium', label: 'MEDIUM', color: '#d94432', fillPct: '52%', thumbLeft: '52%', boards: [[7, 9], [8, 10], [8, 11]], minStops: 14, grow: [20, 45], lo: 42, hi: 120, extra: 0.45 },
+        { id: 'hard',   label: 'HARD',   color: '#6d3163', fillPct: '92%', thumbLeft: '92%', boards: [[9, 11], [10, 13], [11, 14]], minStops: 24, grow: [20, 45], lo: 70, hi: 180, extra: 0.55 },
+      ];
+
+      const PAINT_PALETTE = ['#ff6b5a', '#f6b21b', '#f0609a', '#ff8a3d', '#c45ab3', '#ff7f7f', '#ffc94a', '#e8486f'];
+
+      const PRAISE_WORDS = [
+        'FANTASTIC!', 'WONDERFUL!', 'EXCELLENT!', 'NICE!',
+        'GOOD!', 'WELL PLAYED!', 'BRILLIANT!', 'AWESOME!',
+        'SUPERB!', 'PERFECT!', 'AMAZING!', 'FLAWLESS!'
+      ];
+
+      const PENTATONIC = [
+        523.25, 587.33, 659.25, 783.99, 880.00,
+        1046.50, 1174.66, 1318.51, 1567.98
+      ];
+
+      const DIRS = [
+        { dr: -1, dc: 0 },
+        { dr: 1, dc: 0 },
+        { dr: 0, dc: -1 },
+        { dr: 0, dc: 1 },
+      ];
+
+      // ============================================================
+      // AUDIO ENGINE (Web Audio API — Zero External Files)
+      // ============================================================
+      class MazeAudio {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.enabled = true;
+        }
+        unlock() {
+          if (!this.enabled) return;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.36;
+            this.master.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        }
+        paint(streak) {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          const f = PENTATONIC[streak % PENTATONIC.length];
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f * 0.94, now);
+          osc.frequency.exponentialRampToValueAtTime(f, now + 0.04);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.12, now + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+        bump() {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.07);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+        hint() {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          [880, 1174.66].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.06);
+            g.gain.setValueAtTime(0.0001, now + i * 0.06);
+            g.gain.linearRampToValueAtTime(0.14, now + i * 0.06 + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.24);
+            osc.connect(g);
+            g.connect(this.master);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.26);
+          });
+        }
+        win() {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+            const t = now + i * 0.065;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.18, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+            osc.connect(g);
+            g.connect(this.master);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          });
+        }
+      }
+
+      // ============================================================
+      // STRICT ZERO-TRAP THEOREM GENERATOR (Strongly Connected Stop Graph!)
+      // ============================================================
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function slideSim(grid, H, W, r, c, dr, dc) {
+        let nr = r, nc = c, steps = 0;
+        while (nr + dr >= 0 && nr + dr < H && nc + dc >= 0 && nc + dc < W && grid[nr + dr][nc + dc] === 0) {
+          nr += dr;
+          nc += dc;
+          steps++;
+        }
+        return { nr, nc, steps };
+      }
+
+      // ============================================================
+      // ZERO-TRAP GENERATOR: O(V+E) Tarjan SCC + island shapes + difficulty targeting
+      // ============================================================
+      // Scratch buffers (largest grid is 13x16 = 208 cells), reused by every candidate
+      const G = new Uint8Array(208), EP = new Int32Array(832);
+      const IDX = new Int32Array(208), LOW = new Int32Array(208), NEXT = new Uint8Array(208);
+      const CALL = new Int32Array(208), COMP = new Int32Array(208);
+      const HRUN = new Int32Array(208), VRUN = new Int32Array(208);
+      const HHIT = new Uint8Array(208), VHIT = new Uint8Array(208);
+      const SAVE = new Uint8Array(208), ONSTACK = new Uint8Array(208);
+      const MAX_W = 11, MAX_H = 14; // interior limits; buffers hold (MAX_W + 2) * (MAX_H + 2) cells
+      let BAD = 0; // violation count of the last check, used only to guide the search
+
+      // One pass per direction: where does a slide from each floor cell end?
+      function buildEndpoints(W, N) {
+        for (let i = 0; i < N; i++) {
+          if (G[i]) continue;
+          if (G[i - W]) { EP[i * 4] = i; VRUN[i] = i; } else { EP[i * 4] = EP[(i - W) * 4]; VRUN[i] = VRUN[i - W]; }
+          if (G[i - 1]) { EP[i * 4 + 2] = i; HRUN[i] = i; } else { EP[i * 4 + 2] = EP[(i - 1) * 4 + 2]; HRUN[i] = HRUN[i - 1]; }
+        }
+        for (let i = N - 1; i >= 0; i--) {
+          if (G[i]) continue;
+          EP[i * 4 + 1] = G[i + W] ? i : EP[(i + W) * 4 + 1];
+          EP[i * 4 + 3] = G[i + 1] ? i : EP[(i + 1) * 4 + 3];
+        }
+      }
+
+      // Single-pass iterative Tarjan. Returns {stops, floors}, or null if any
+      // reachable stop cannot get back to the start, or a tile can't be painted.
+      function verify(W, N, start) {
+        buildEndpoints(W, N);
+        IDX.fill(0, 0, N); ONSTACK.fill(0, 0, N); NEXT.fill(0, 0, N); HHIT.fill(0, 0, N); VHIT.fill(0, 0, N);
+        let count = 0, depth = 0, top = 0;
+        BAD = 0;
+        const visit = (v) => {
+          IDX[v] = LOW[v] = ++count;
+          CALL[depth++] = v; COMP[top++] = v; ONSTACK[v] = 1;
+          HHIT[HRUN[v]] = 1; VHIT[VRUN[v]] = 1;
+        };
+        visit(start);
+        while (depth) {
+          const v = CALL[depth - 1];
+          if (NEXT[v] < 4) {
+            const u = EP[v * 4 + NEXT[v]++];
+            if (!IDX[u]) visit(u);
+            else if (ONSTACK[u] && IDX[u] < LOW[v]) LOW[v] = IDX[u];
+          } else {
+            depth--;
+            // A second SCC root means a one-way trap: reject immediately
+            if (LOW[v] === IDX[v]) {
+              if (v !== start) BAD++;
+              let u;
+              do { u = COMP[--top]; ONSTACK[u] = 0; } while (u !== v);
+            }
+            if (depth && LOW[v] < LOW[CALL[depth - 1]]) LOW[CALL[depth - 1]] = LOW[v];
+          }
+        }
+        // A wall-to-wall run is fully painted iff a reachable stop lies on it
+        let floors = 0;
+        for (let i = 0; i < N; i++) {
+          if (G[i]) continue;
+          if (!HHIT[HRUN[i]] && !VHIT[VRUN[i]]) BAD++;
+          floors++;
+        }
+        return BAD ? null : { stops: count, floors };
+      }
+
+      // Par = moves the built-in solver (same policy as Hint/AI) needs. Greedy, not a proven minimum.
+      function solvePar(grid, H, W, r, c) {
+        const seen = grid.map((row) => new Uint8Array(row.length));
+        let left = 0;
+        for (const row of grid) for (const v of row) if (!v) left++;
+        seen[r][c] = 1; left--;
+        let par = 0, turns = 0, back = 0, lastVert = null;
+        while (left > 0 && par < 999) {
+          const d = findBestNextDir(grid, H, W, r, c, seen);
+          if (!d) return null;
+          const end = slideSim(grid, H, W, r, c, d.dr, d.dc);
+          let fresh = 0;
+          while (r !== end.nr || c !== end.nc) {
+            r += d.dr; c += d.dc;
+            if (!seen[r][c]) { seen[r][c] = 1; fresh++; }
+          }
+          left -= fresh; par++;
+          if (!fresh) back++;
+          const vert = d.dr !== 0;
+          if (lastVert !== null && vert !== lastVert) turns++;
+          lastVert = vert;
+        }
+        return { par, turns, back };
+      }
+
+      // Islands per difficulty: Easy/Medium use a few large clean shapes; Hard uses bars, blocks and L-shapes. No 1x1 lone blocks.
+      const rect = (w, h) => Array.from({ length: w * h }, (_, i) => [i % w, (i / w) | 0]);
+      const isRect = (shape) => {
+        const w = 1 + Math.max(...shape.map((p) => p[0])), h = 1 + Math.max(...shape.map((p) => p[1]));
+        return shape.length === w * h;
+      };
+      const EDGE_RECTS = [rect(2, 1), rect(1, 2), rect(3, 1), rect(1, 3), rect(2, 2), rect(3, 2), rect(2, 3)];
+      const L_SHAPES = [
+        [[0, 0], [0, 1], [1, 1]], [[1, 0], [1, 1], [0, 1]], [[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1]],
+        [[0, 0], [0, 1], [0, 2], [1, 2]], [[1, 0], [1, 1], [1, 2], [0, 2]],
+        [[0, 0], [1, 0], [2, 0], [0, 1]], [[0, 0], [1, 0], [2, 0], [2, 1]],
+        [[0, 0], [0, 1], [1, 1], [2, 1]], [[2, 0], [0, 1], [1, 1], [2, 1]],
+      ];
+      const PIECES_BY_DIFF = [
+        // Easy: a few large blocks and wide/tall bars
+        [rect(2, 2), rect(2, 2), rect(3, 2), rect(2, 3), rect(3, 1), rect(1, 3), rect(3, 3), rect(2, 4), rect(4, 2)],
+        // Medium: large blocks, longer bars, and occasional corner L-shapes
+        [rect(2, 2), rect(3, 2), rect(2, 3), rect(3, 3), rect(3, 1), rect(1, 3), rect(4, 1), rect(1, 4),
+          [[0, 0], [0, 1], [1, 1]], [[1, 0], [1, 1], [0, 1]], [[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1]]],
+        // Hard: bars, blocks, and full L-shapes
+        [rect(2, 1), rect(1, 2), rect(3, 1), rect(1, 3), rect(4, 1), rect(1, 4), rect(2, 2), rect(3, 2), rect(2, 3), ...L_SHAPES],
+      ];
+
+      function touchesBorder(cells, W, H) {
+        const GW = W + 2;
+        for (const i of cells) {
+          const y = (i / GW) | 0, x = i % GW;
+          if (y === 1 || y === H || x === 1 || x === W) return true;
+        }
+        return false;
+      }
+
+      // Add one island. Edge-hugging pieces use clean rectangles to notch the outline without jagged tips.
+      function addPiece(rng, pieces, W, H, diffIdx, forceEdge = false) {
+        const GW = W + 2;
+        const pool = forceEdge ? EDGE_RECTS : PIECES_BY_DIFF[diffIdx];
+        for (let tries = 0; tries < 10; tries++) {
+          const shape = pool[(rng() * pool.length) | 0];
+          const pw = 1 + Math.max(...shape.map((p) => p[0])), ph = 1 + Math.max(...shape.map((p) => p[1]));
+          if (pw > W - 1 || ph > H - 1) continue;
+          let x = 1 + ((rng() * (W - pw + 1)) | 0), y = 1 + ((rng() * (H - ph + 1)) | 0);
+          if (forceEdge || (isRect(shape) && rng() < 0.35)) { // snap clean rectangle to an outer edge
+            if (rng() < 0.5) x = rng() < 0.5 ? 1 : W - pw + 1; else y = rng() < 0.5 ? 1 : H - ph + 1;
+          } else if (!isRect(shape)) {
+            // Keep L-shapes off the outer frame so borders stay smooth, never jagged
+            if (x === 1 && W - pw >= 2) x = 2;
+            if (x === W - pw + 1 && x > 2) x--;
+            if (y === 1 && H - ph >= 2) y = 2;
+            if (y === H - ph + 1 && y > 2) y--;
+          }
+          const clear = shape.every(([dx, dy]) => {
+            for (let ny = y + dy - 1; ny <= y + dy + 1; ny++) for (let nx = x + dx - 1; nx <= x + dx + 1; nx++) {
+              if (nx >= 1 && nx <= W && ny >= 1 && ny <= H && G[ny * GW + nx]) return false;
+            }
+            return true;
+          });
+          if (!clear) continue;
+          const cells = shape.map(([dx, dy]) => (y + dy) * GW + x + dx);
+          for (const i of cells) G[i] = 1;
+          pieces.push(cells);
+          return true;
+        }
+        return false;
+      }
+
+      function removePiece(rng, pieces) {
+        if (!pieces.length) return;
+        for (const i of pieces.splice((rng() * pieces.length) | 0, 1)[0]) G[i] = 0;
+      }
+
+      // Place islands, repair until zero-trap, then steer toward the wanted difficulty score
+      function search(rng, W, H, minStops, want, budget, diffIdx) {
+        const GW = W + 2, N = GW * (H + 2), minFloors = Math.ceil(W * H * (diffIdx < 2 ? 0.54 : 0.6));
+        const initCount = diffIdx === 0 ? Math.max(2, Math.round(W * H / 16))
+          : diffIdx === 1 ? Math.max(3, Math.round(W * H / 13))
+          : Math.round(W * H / 9);
+        const close = 0.75;
+        let pieces = [], best = null, bad = Infinity, valid = 0;
+        for (let i = 0; i < budget && valid < 800; i++) {
+          const fresh = !best && i % 700 === 0;
+          SAVE.set(G);
+          const saved = pieces.slice();
+          if (fresh) {
+            G.fill(1, 0, N);
+            for (let y = 1; y <= H; y++) G.fill(0, y * GW + 1, y * GW + W + 1);
+            pieces = [];
+            addPiece(rng, pieces, W, H, diffIdx, true); // ensure irregular outline
+            for (let k = initCount - 1; k > 0; k--) addPiece(rng, pieces, W, H, diffIdx, false);
+          } else {
+            const move = rng();
+            if (move < 0.65) removePiece(rng, pieces);
+            if (move > 0.25) {
+              const needEdge = !pieces.some((c) => touchesBorder(c, W, H));
+              addPiece(rng, pieces, W, H, diffIdx, needEdge);
+            }
+          }
+          const hasEdgeNotch = pieces.some((c) => touchesBorder(c, W, H));
+          // Ball starts bottom-left
+          let startR = 0, startC = 0;
+          for (let y = H; y > 0 && !startR; y--) for (let x = 1; x <= W; x++) {
+            if (!G[y * GW + x]) { startR = y; startC = x; break; }
+          }
+          let check = (startR && hasEdgeNotch) ? verify(GW, N, startR * GW + startC) : null;
+          if (!startR) BAD = N;
+          else if (!hasEdgeNotch) BAD = 2;
+          if (check && (check.floors < minFloors || check.stops < minStops)) {
+            BAD = Math.max(0, minFloors - check.floors) + Math.max(0, minStops - check.stops);
+            check = null;
+          }
+          let keep = false;
+          if (check) {
+            const grid = Array.from({ length: H + 2 }, (_, r) => G.slice(r * GW, r * GW + GW));
+            const solve = solvePar(grid, H + 2, GW, startR, startC);
+            if (solve) {
+              valid++;
+              const score = solve.par + check.stops * 0.6 + check.floors * 0.15 + solve.back + solve.turns * 0.2;
+              if (!best || Math.abs(score - want) <= Math.abs(best.score - want)) {
+                best = { grid, H: H + 2, W: GW, startR, startC, totalFloors: check.floors, stops: check.stops, score, ...solve };
+                keep = true;
+                if (Math.abs(score - want) < close) break;
+              }
+            }
+          } else if (!best && (fresh || BAD <= bad)) {
+            bad = BAD;
+            keep = true;
+          }
+          if (!keep) { G.set(SAVE); pieces = saved; }
+        }
+        return best;
+      }
+
+      // Deterministic per-size fallback from a fixed seed
+      function fallbackLevel(W, H, minStops, diffIdx) {
+        const level = search(mulberry32(W * 31337 + H * 97 + diffIdx * 17), W, H, minStops, W * H * 0.6, 20000, diffIdx);
+        if (!level) throw new Error(`no fallback for ${W}x${H}`);
+        return level;
+      }
+
+      function mixSeed(levelNum, diffIdx) {
+        let h = Math.imul(levelNum ^ 0x9e3779b9, 0x85ebca6b);
+        h ^= Math.imul(diffIdx + 1, 0xc2b2ae35);
+        h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+        return (h ^ (h >>> 12)) >>> 0;
+      }
+
+      function targetFor(levelNum, diffIdx) {
+        const d = DIFFS[diffIdx];
+        const t = (levelNum - 1) / 99;
+        const [w, h] = d.boards[(levelNum >= d.grow[0] ? 1 : 0) + (levelNum >= d.grow[1] ? 1 : 0)];
+        const score = t <= 1
+          ? d.lo + (d.hi - d.lo) * Math.pow(t, 0.75)
+          : d.hi + (levelNum - 100) * d.extra;
+        return { w: Math.min(MAX_W, w), h: Math.min(MAX_H, h), score };
+      }
+
+      // 300 pre-built levels per tier, ordered easiest to hardest
+      const BAKED = [
+["8,9,57,9,6,0,9,26,19.5,/4e3sYG9vYH/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,59,9,8,1,9,25,20.8,/4GF9fWBt7f/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,57,10,8,0,11,26,22.1,/+fnh4HFxcX/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,57,10,7,1,11,28,23.2,/8HZ2YObm4H/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,60,11,9,0,12,25,23.8,/4GBt7eH4e//AAAAAAAAAAAAAAAAAAAAAAA=","8,9,58,11,8,1,13,27,25.5,/52Bgbm7u4P/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,60,12,8,0,15,25,26.4,/5ubg7mB4e//AAAAAAAAAAAAAAAAAAAAAAA=","8,9,57,12,10,0,14,29,26.8,/4GBu7uDmZn/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,58,12,10,1,14,25,27.1,/+/hgbGzg/P/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,57,13,11,1,14,28,28.8,/5mZmYHh7Y3/AAAAAAAAAAAAAAAAAAAAAAA=","8,9,57,13,11,1,14,28,28.8,/7m5geHtjYH/AAAAAAAAAAAAAAAAAAAAAAA=","9,10,75,13,9,0,15,34,28.9,/58/fxgw4MmTJ/8DAAAAAAAAAAAAAAAAAAA=","9,10,73,13,11,0,14,38,29.3,/zNmzRo0YNy4cf8DAAAAAAAAAAAAAAAAAAA=","9,10,73,13,10,0,16,32,29.4,/8+fP3gw+POHAf8DAAAAAAAAAAAAAAAAAAA=","9,10,74,14,10,0,15,33,29.9,/79/Dx4w4MCdO/8DAAAAAAAAAAAAAAAAAAA=","9,10,77,14,10,0,15,33,30,/8OfP3gwYODPn/8DAAAAAAAAAAAAAAAAAAA=","9,10,73,13,11,0,16,36,30.2,/w/fjj1w4NyAcf8DAAAAAAAAAAAAAAAAAAA=","9,10,76,13,12,0,16,36,30.4,/3MGDNq0acDnz/8DAAAAAAAAAAAAAAAAAAA=","9,10,73,13,11,1,16,31,30.5,/88fPHg3bsCePf8DAAAAAAAAAAAAAAAAAAA=","9,10,73,14,10,0,16,37,31.2,/zsGbNg8+POHAf8DAAAAAAAAAAAAAAAAAAA=","9,10,73,14,10,0,18,36,32.2,/wN27By4ccuWLf8DAAAAAAAAAAAAAAAAAAA=","9,10,76,14,12,2,14,37,32.4,/wOGffs2YMDgz/8DAAAAAAAAAAAAAAAAAAA=","9,10,73,14,13,1,16,35,32.5,/wM2bN8+fMCcOf8DAAAAAAAAAAAAAAAAAAA=","9,10,73,15,11,2,14,34,32.7,/8+eDRiwYfPmzf8DAAAAAAAAAAAAAAAAAAA=","9,10,75,15,12,2,15,33,33.3,/wO+fRsw/MGbN/8DAAAAAAAAAAAAAAAAAAA=","9,10,73,15,12,1,16,37,33.5,/0+eDBmwYcPmzf8DAAAAAAAAAAAAAAAAAAA=","9,10,75,15,13,2,17,31,34.4,/4N//xgw/MHjx/8DAAAAAAAAAAAAAAAAAAA=","9,10,73,16,12,2,16,31,34.6,/z9+D96wYcvWof8DAAAAAAAAAAAAAAAAAAA=","9,10,73,16,13,3,14,35,35.3,//PmDRh+4Nq1Cf8DAAAAAAAAAAAAAAAAAAA=","9,10,73,16,12,1,18,34,35.3,/x+GDXvw4MXr0f8DAAAAAAAAAAAAAAAAAAA=","9,10,75,16,15,2,16,36,36,/x8GbNg+fPiDB/8DAAAAAAAAAAAAAAAAAAA=","9,10,73,17,14,1,16,38,36.1,/58/Dx4wYPqECf8DAAAAAAAAAAAAAAAAAAA=","9,10,76,17,12,1,20,35,37.6,/3cOnBs3YNCnT/8DAAAAAAAAAAAAAAAAAAA=","9,10,75,17,12,0,21,39,37.9,/wPOnDk4cuSLB/8DAAAAAAAAAAAAAAAAAAA=","9,11,82,16,13,0,21,45,37.9,/8+eDRhw4ODZsQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,17,11,1,19,43,38.1,/x8+Dhy4Y8eOAcP+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,13,0,19,42,38.3,/+PGPXg2bMCAz4P/BwAAAAAAAAAAAAAAAAA=","9,11,82,17,13,1,19,43,38.4,/8+ePRgw4MPnwQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,15,0,19,41,38.5,/4MHP3jwZsyAPXv+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,15,2,17,36,38.6,/x++Dx/w4/fgHQP+BwAAAAAAAAAAAAAAAAA=","9,11,84,18,12,2,18,37,38.7,/+MGDP78+cOAx4//BwAAAAAAAAAAAAAAAAA=","9,11,83,17,14,4,15,40,38.8,/zt27x4wY/bgAwf+BwAAAAAAAAAAAAAAAAA=","9,11,83,18,13,1,18,43,38.9,/8MHPHj8ePDhAwf+BwAAAAAAAAAAAAAAAAA=","9,11,82,17,13,2,19,40,39,/x8GDJh378C5ceP+BwAAAAAAAAAAAAAAAAA=","9,11,85,18,13,3,17,36,39.2,/9+HDxiwY/fgzx/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,12,1,19,43,39.3,/w8eD/4wYMOWLUP+BwAAAAAAAAAAAAAAAAA=","9,11,85,17,14,3,17,42,39.3,/+cOHBg+fPiAAd//BwAAAAAAAAAAAAAAAAA=","9,11,82,18,14,2,19,35,39.4,/w+fDt2yYfPg2bP/BwAAAAAAAAAAAAAAAAA=","9,11,83,17,14,2,19,42,39.5,/wN27Ng5cOyZMwf+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,15,1,19,41,39.5,/8+ePRgw+PPgATv+BwAAAAAAAAAAAAAAAAA=","9,11,84,17,15,2,20,38,39.7,/wMmTL9+/MDgx4//BwAAAAAAAAAAAAAAAAA=","9,11,82,18,14,1,20,40,39.8,/9s3bBs24MXLkQP/BwAAAAAAAAAAAAAAAAA=","9,11,84,19,16,0,20,38,39.9,/0OGfP34ccDgx4//BwAAAAAAAAAAAAAAAAA=","9,11,84,18,16,1,20,39,40,/3PuHLg3b8CAB8//BwAAAAAAAAAAAAAAAAA=","9,11,83,18,15,0,21,43,40.1,/1+GDBkwfvyBA8f/BwAAAAAAAAAAAAAAAAA=","9,11,84,18,17,1,19,42,40.1,/3PmDHj2bMDwBw/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,13,1,21,40,40.2,/3cOHJg9e/aMAeP+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,15,3,18,37,40.3,/y9evB48YMzbtwP/BwAAAAAAAAAAAAAAAAA=","9,11,85,18,14,1,21,40,40.4,/3v2DPgwePDuAR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,16,0,21,44,40.4,/+cOHBg8ePKEacP+BwAAAAAAAAAAAAAAAAA=","9,11,85,18,13,1,21,42,40.5,/wOGHz9wbtyA4R/+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,14,2,18,40,40.6,/x8+fB48YMCM2bP/BwAAAAAAAAAAAAAAAAA=","9,11,82,18,13,1,21,43,40.7,/2PHDpwwYfLg2TP+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,16,1,20,43,40.7,/wPGnTtwePCCZcv+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,15,3,17,37,40.8,/8OGffg4cOeO3YP/BwAAAAAAAAAAAAAAAAA=","9,11,82,19,14,2,17,45,40.8,/w8eDx4wYNi2bQP+BwAAAAAAAAAAAAAAAAA=","9,11,85,19,14,1,20,41,41,/xMmTB48e8bAjx//BwAAAAAAAAAAAAAAAAA=","9,11,83,18,15,4,18,35,41,/3MG7t07YN69A8f/BwAAAAAAAAAAAAAAAAA=","9,11,82,19,14,1,21,38,41.1,/7Nnzxgw8OHbN2P+BwAAAAAAAAAAAAAAAAA=","9,11,84,18,14,3,19,40,41.2,/2PePBjwbdiwZw/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,16,1,20,47,41.3,/zNmDBi4c+CMGTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,16,1,20,41,41.4,/wOGf//wYfDiBQv+BwAAAAAAAAAAAAAAAAA=","9,11,86,20,15,1,20,36,41.4,/8MHjH//YPDgHz/+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,14,2,19,42,41.5,/8O2bRj48OGDwYP/BwAAAAAAAAAAAAAAAAA=","9,11,82,18,16,3,18,44,41.6,/zdvHhww4MuXIQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,17,5,16,38,41.7,/0O2bNmwefCHb8P+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,16,2,20,37,41.7,/48fPxjw+fOHAXP+BwAAAAAAAAAAAAAAAAA=","9,11,84,18,15,3,19,43,41.9,/8cPHB48YMCwZ8/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,13,1,23,43,41.9,/3fuHBgz5sGD4QP+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,17,2,20,37,41.9,/58HP3gwfPj2DRv+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,15,1,21,43,42.1,/xs2D37w7sGAAcP/BwAAAAAAAAAAAAAAAAA=","9,11,85,19,15,2,19,45,42.1,/zNmzRq0YOHCgR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,16,5,15,40,42.2,/wPnzh1w4OzZsWP+BwAAAAAAAAAAAAAAAAA=","9,11,84,19,18,3,18,39,42.3,/4MH//4xcOfABw/+BwAAAAAAAAAAAAAAAAA=","9,11,85,19,15,3,18,44,42.4,/x8GDBj8efCAYd/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,16,3,21,38,42.5,/2PGHLhzZ87AnTv/BwAAAAAAAAAAAAAAAAA=","9,11,85,18,17,1,23,36,42.6,/8MfvHg5cuCHD9//BwAAAAAAAAAAAAAAAAA=","9,11,85,19,16,3,19,41,42.7,/3fvHhwwYPfgAR/+BwAAAAAAAAAAAAAAAAA=","9,11,84,20,15,1,21,41,42.8,/y9ejB78YcCAx4//BwAAAAAAAAAAAAAAAAA=","9,11,82,19,16,0,24,42,42.9,/xMmXD58YPz6BQv+BwAAAAAAAAAAAAAAAAA=","9,11,84,20,16,2,20,39,43,/x8Gj379YsCAZ8/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,16,3,18,41,43.1,/8+eDRgw7sHbsQP/BwAAAAAAAAAAAAAAAAA=","9,11,82,19,18,3,19,41,43.1,/zNnDtwxYPbsGTP+BwAAAAAAAAAAAAAAAAA=","9,11,85,20,17,3,19,36,43.2,/8M/DB78+8eAwZ//BwAAAAAAAAAAAAAAAAA=","9,11,82,19,17,2,22,38,43.3,/wPGv3/w4PnwAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,16,4,19,39,43.4,/2PePBg3bsCM2bP/BwAAAAAAAAAAAAAAAAA=","9,11,83,20,16,3,19,40,43.6,/58/fxg4cOCBM2f+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,18,4,17,39,43.7,/3PmDBg/fsCD8eP/BwAAAAAAAAAAAAAAAAA=","9,11,85,19,16,1,23,46,43.9,/wOGP3gwePeAAR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,16,3,19,42,43.9,/xu2bxgw7NmDwYP/BwAAAAAAAAAAAAAAAAA=","9,11,85,20,16,1,22,44,44,/wdOnx4xcO7AAR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,15,3,19,45,44.2,/8MHDHjw/MHjwQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,17,3,19,43,44.3,/4M3b9iwceDDAeP+BwAAAAAAAAAAAAAAAAA=","9,11,84,20,14,4,19,41,44.3,/wOGP3gwbsD49w/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,17,1,22,46,44.5,/wNGnD59YPDkCRP+BwAAAAAAAAAAAAAAAAA=","9,11,85,20,18,5,17,39,44.6,/48fDx6wYfPgDx/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,17,3,20,42,44.7,/0O+fP04cMCgXYP+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,15,3,20,45,44.8,/2PGjBlw4ODNmTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,17,3,21,40,45,/8M/fBi8e/DkCRP+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,17,3,23,39,45.1,/wPHvn3z4NmwAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,18,2,21,46,45.1,/wMGDP78YcDAmTP/BwAAAAAAAAAAAAAAAAA=","9,11,82,20,16,2,23,42,45.3,/8eOHRgx+vWDATv+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,15,4,19,40,45.4,/8O+DRh+4MDt2YP/BwAAAAAAAAAAAAAAAAA=","9,11,85,21,18,1,23,41,45.5,/2PGDLhx+/aMAR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,16,3,21,45,45.6,/3cOHB8+YMHyBQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,17,3,21,45,45.8,/wN27Bg48eKFA8P/BwAAAAAAAAAAAAAAAAA=","9,11,84,20,15,4,21,41,45.8,/zsGDD9w4Ny4dw/+BwAAAAAAAAAAAAAAAAA=","9,11,84,20,17,4,20,43,45.9,/8cvXJg4cOCAx4//BwAAAAAAAAAAAAAAAAA=","9,11,82,21,16,3,21,41,45.9,/x8GDhz75s2AOXP+BwAAAAAAAAAAAAAAAAA=","9,11,85,20,16,4,21,41,46,/3PmzBkw7sGD4R/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,18,1,24,47,46,/xMmXz58YMCAMWP+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,17,2,23,39,46.1,/wPGv38wZMjXgXP/BwAAAAAAAAAAAAAAAAA=","9,11,82,20,16,4,21,42,46.1,/zsGDBh//sDZsQP/BwAAAAAAAAAAAAAAAAA=","9,11,82,21,19,2,22,41,46.1,/0OGfPkwePPmAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,17,3,22,44,46.2,/8M/DBiwe/CECdP/BwAAAAAAAAAAAAAAAAA=","9,11,82,21,16,3,21,43,46.3,/wNmzz584MDAjRv/BwAAAAAAAAAAAAAAAAA=","9,11,84,21,18,4,19,42,46.3,/5MmXTpwbNiwZw/+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,17,4,20,40,46.4,/wPGv38wcObMGTP+BwAAAAAAAAAAAAAAAAA=","9,11,85,22,17,2,21,43,46.5,/xMmThz448eA4R/+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,16,4,20,42,46.5,/8+eDRsw4MHDsWP/BwAAAAAAAAAAAAAAAAA=","9,11,85,21,17,3,21,44,46.6,/yNWrFw4dMuWAR/+BwAAAAAAAAAAAAAAAAA=","9,11,83,21,17,2,24,39,46.6,/8+eDRswY+bBs2f+BwAAAAAAAAAAAAAAAAA=","9,11,84,21,18,4,20,41,46.7,/4M3b9iwceDIFy/+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,19,4,20,40,46.8,/zNmzL594MDgzRv+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,18,3,22,40,46.8,/4M/fxgw7sGD4cP/BwAAAAAAAAAAAAAAAAA=","9,11,82,21,17,3,22,42,46.9,/wOGP3jwePDg2TP+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,19,4,20,41,47,/88fDDt24PDgDRv+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,17,4,21,40,47,/4MHP3j27NmwAXP+BwAAAAAAAAAAAAAAAAA=","9,11,85,21,19,4,21,38,47.1,/3PmzDlw4/bgwR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,17,2,25,45,47.1,/+cOHJgzcODOHQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,18,3,21,40,47.2,/x8+DH78YMCcOXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,16,4,22,39,47.3,/2POnDk4d+6cAeP+BwAAAAAAAAAAAAAAAAA=","9,11,83,21,18,4,21,41,47.4,/9s3DNg9ePCBA8f/BwAAAAAAAAAAAAAAAAA=","9,11,82,21,17,5,20,42,47.7,/2MePBg+YPv2DQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,16,4,21,46,47.7,/7NmDRow5s2DgQP/BwAAAAAAAAAAAAAAAAA=","9,11,82,21,18,4,19,45,47.8,/8MHDH78YMCWLUP+BwAAAAAAAAAAAAAAAAA=","9,11,85,22,17,1,25,43,47.9,/2PGHDhwePbsAR/+BwAAAAAAAAAAAAAAAAA=","9,11,83,21,18,5,21,38,47.9,/+PfPxgyZMjBmzf/BwAAAAAAAAAAAAAAAAA=","9,11,82,21,17,5,21,40,48,/3MHDnzz5s2YATv+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,18,4,21,39,48.1,/2PePHg27MOHwYP/BwAAAAAAAAAAAAAAAAA=","9,11,84,22,16,6,19,37,48.1,//PmDdi7d+CQJ0/+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,19,4,20,43,48.3,/wMGjH//YMDg2TP+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,18,4,22,44,48.4,/wPGPXgwePCGbcP+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,19,3,23,40,48.6,/2fOHBg+fPuGATv+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,20,2,24,42,48.7,/58H7xjwYfDgGTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,17,4,22,41,48.8,/zNmDBz48cP34QP+BwAAAAAAAAAAAAAAAAA=","9,11,83,21,20,5,21,42,48.9,/zsGfBs2bNiBM2f+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,19,4,21,37,49,/x++D3/w4PHgGTP+BwAAAAAAAAAAAAAAAAA=","9,11,84,22,18,6,20,36,49,/7Nn3zhwbtyAZ8/+BwAAAAAAAAAAAAAAAAA=","9,11,84,23,18,3,22,42,49.1,/w8eDP78YcCQJ0/+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,17,3,22,44,49.2,/3PmDBgw/MPnwQP+BwAAAAAAAAAAAAAAAAA=","9,11,84,23,17,3,24,38,49.5,/xMmXD58YMzbtw//BwAAAAAAAAAAAAAAAAA=","9,11,82,23,18,4,21,42,49.5,/w+eDx/w8OHAGTP+BwAAAAAAAAAAAAAAAAA=","9,11,83,23,18,1,25,47,49.6,/wMGDP8wePCBA+f+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,17,5,21,38,49.7,/zNmDNy7d8CM2bP/BwAAAAAAAAAAAAAAAAA=","9,11,82,22,17,1,27,48,49.8,/+cOHBo06MOAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,18,3,24,46,49.9,/xs2DB8w7sGD4QP+BwAAAAAAAAAAAAAAAAA=","9,11,84,23,17,4,22,42,49.9,/3MOHDg8ePDgB8//BwAAAAAAAAAAAAAAAAA=","9,11,82,23,18,5,21,39,50.1,/7NnDx7w4ePHoUP+BwAAAAAAAAAAAAAAAAA=","9,11,85,23,19,4,22,41,50.2,/wM+DB365MGAz5//BwAAAAAAAAAAAAAAAAA=","9,11,82,23,18,5,21,40,50.2,//PmDRg27MHDsWP/BwAAAAAAAAAAAAAAAAA=","9,11,82,23,18,4,22,43,50.3,/zsGPHj+YPDmDQP+BwAAAAAAAAAAAAAAAAA=","9,11,84,23,21,2,25,41,50.4,/3MG7Bg8+MGDZ8/+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,20,4,22,42,50.5,/wOGf/jwceDMGTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,20,2,23,45,50.5,/8MHDLhx+/CAMWP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,19,3,24,43,50.6,/2PGPHjyZOjAmTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,22,18,3,26,43,50.7,/5MnXzhwYNyDB8P/BwAAAAAAAAAAAAAAAAA=","9,11,82,23,19,5,21,43,50.9,/8MHDBj8efDuAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,18,5,21,45,50.9,/w8eDx4w5OnTgQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,20,4,22,45,51,/wM2bBz48MGgWbP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,20,3,24,44,51,/wOGP3/wYPDgAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,19,5,22,42,51.3,/zNmzBw48MH78QP+BwAAAAAAAAAAAAAAAAA=","9,11,85,24,18,5,21,42,51.5,/9s3DHjwbsCAwZ//BwAAAAAAAAAAAAAAAAA=","9,11,82,24,18,4,22,45,51.6,/8eOHRgw4MGL0aP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,4,22,42,51.7,/zsGDPjwffiAOXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,20,5,21,41,51.8,/zNmzB48+MXLkQP/BwAAAAAAAAAAAAAAAAA=","9,11,84,24,21,4,23,39,51.9,/2fOHhz6ZciAx4//BwAAAAAAAAAAAAAAAAA=","9,11,82,24,19,4,22,46,51.9,/5MnTxgw4MG7AcP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,5,20,45,51.9,/3PmDBgw/PuHAQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,21,4,24,43,52,/48eDRpw/MKFyYP/BwAAAAAAAAAAAAAAAAA=","9,11,84,24,19,5,22,41,52.1,/3Pu3D04cMCAB8//BwAAAAAAAAAAAAAAAAA=","9,11,82,24,18,6,20,44,52.2,/4MGffowcOPGAeP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,22,5,22,44,52.2,/88fDBr0acCAOXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,19,6,22,42,52.3,/wNmz55x8+DJESP+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,20,4,23,44,52.4,/3MGbNi+YcCHwYP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,19,4,25,38,52.5,/x8+D54x4+DZM2P+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,18,3,26,42,52.5,/zsGzDl4duyAHTv+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,20,6,20,44,52.6,/8MfPBh8+PCBAcP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,3,24,47,52.6,/zNmDNg5cOCHAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,20,7,19,35,52.7,/zt2D/784cPAmTP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,5,21,46,52.7,/+MGDHj+YMCEyZP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,20,5,22,44,52.8,/3PmDBgwfPiCNWv+BwAAAAAAAAAAAAAAAAA=","9,11,82,23,20,5,24,43,52.9,/8MHjHj5cuCADdv/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,18,3,26,45,52.9,/3MGPHg2bMCgWbP+BwAAAAAAAAAAAAAAAAA=","9,11,85,24,22,6,21,40,53,/2PGPHgwfPj3AR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,19,7,20,42,53.1,/xOmTzhw5+7AuQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,7,21,37,53.4,/+8eDNi+ffiHAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,6,22,40,53.4,/wsWLB/+4cPg2TP+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,22,5,23,42,53.5,/3MGDBj//sGDwYP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,5,23,44,53.6,/wN2Dx784MHAgXP/BwAAAAAAAAAAAAAAAAA=","9,11,83,25,20,5,22,43,53.7,/5s3D/gwcODBA+f+BwAAAAAAAAAAAAAAAAA=","9,11,85,25,20,5,23,39,53.7,/zNmzB784O3YgR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,19,5,23,42,53.9,/2vWrB178MCBwYP/BwAAAAAAAAAAAAAAAAA=","9,11,84,25,23,3,25,42,53.9,/3PmDNgxePCDJ0/+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,22,8,19,41,53.9,/5s3D378YMCE6RP+BwAAAAAAAAAAAAAAAAA=","9,11,82,24,21,5,24,43,54,/0+eDh24Y8CEyZP/BwAAAAAAAAAAAAAAAAA=","9,11,82,24,23,3,26,46,54.1,/2PGPHjwbNiAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,22,5,22,44,54.2,/2PePBg+4MHjwQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,18,6,22,43,54.3,/x8G375xYMTIkQP/BwAAAAAAAAAAAAAAAAA=","9,11,82,25,21,2,27,46,54.3,/2fOHBg8eMeAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,83,25,21,4,24,45,54.4,/4MHP3gwcODBM2f+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,17,5,24,45,54.6,/xs2bBw4cMbsAXP+BwAAAAAAAAAAAAAAAAA=","9,11,85,25,20,7,21,40,54.6,/2PGvHn7cOCA4R/+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,23,5,23,42,54.7,/4N3Dx784MG4AXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,20,4,25,45,54.8,/3MOHDg27MGDwYP/BwAAAAAAAAAAAAAAAAA=","9,11,82,25,21,4,25,44,54.8,/2/ejBkw/MOAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,22,6,22,42,54.9,/3cODBg//sGDwYP/BwAAAAAAAAAAAAAAAAA=","9,11,82,25,22,6,22,43,55.1,/w8H3j1wYPiAOXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,20,4,24,45,55.2,/3MGDPgwcODcOXP+BwAAAAAAAAAAAAAAAAA=","9,11,83,24,19,6,24,48,55.4,/yNGDBw4cMKFy4f/BwAAAAAAAAAAAAAAAAA=","9,11,85,25,23,6,23,41,55.5,/2PGnDl7cMDwDx/+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,22,5,24,46,55.7,/xMmTD584NyAMWP+BwAAAAAAAAAAAAAAAAA=","9,11,83,25,21,4,27,42,55.7,/wOGP3gwePaNA+f+BwAAAAAAAAAAAAAAAAA=","9,11,82,25,21,4,27,43,55.9,/8M/DB784MG4AXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,21,7,20,45,56,/x+GPXswYMCHwYP/BwAAAAAAAAAAAAAAAAA=","9,11,85,25,19,8,22,40,56,/zNmDhz44MnQrx//BwAAAAAAAAAAAAAAAAA=","9,11,82,25,21,7,23,41,56.1,/3MOHDg+fMGK1aP/BwAAAAAAAAAAAAAAAAA=","9,11,82,26,19,6,23,44,56.2,/x+GDzhw5+DYsQP+BwAAAAAAAAAAAAAAAAA=","9,11,85,26,22,6,23,41,56.3,/x8GPHj9esTAgR//BwAAAAAAAAAAAAAAAAA=","9,11,82,26,22,6,22,45,56.4,/zNmDN68YeDHgQP+BwAAAAAAAAAAAAAAAAA=","9,11,84,26,20,5,26,39,56.5,/3MGzLh9+MC4B8//BwAAAAAAAAAAAAAAAAA=","9,11,82,26,23,5,24,44,56.6,/wOGP3gwZuzYgXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,23,6,23,42,56.7,/zNmzBw48MGD8eP/BwAAAAAAAAAAAAAAAAA=","9,11,82,26,21,4,26,46,56.7,/xMuHL49Y8CAMWP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,22,5,24,46,56.7,/2PGHDhwePCE6RP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,21,6,23,45,56.8,/5MnTxg48OGDMWP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,21,4,26,48,57,/3MGDHjwYPDgDRv+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,22,4,26,47,57.1,/yNGvHw4cMCE6RP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,23,6,25,37,57.1,/x8Gvn375sHwAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,23,7,22,43,57.3,/2PGPHgw/PjxAwP+BwAAAAAAAAAAAAAAAAA=","9,11,85,26,21,7,24,38,57.3,/3MOnj07ZsCOwZ//BwAAAAAAAAAAAAAAAAA=","9,11,82,27,24,5,24,41,57.4,/xs2DB/+4PHgGTP+BwAAAAAAAAAAAAAAAAA=","9,11,84,26,21,7,23,43,57.5,/3MOHDgwePCDZ8/+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,21,6,24,47,57.6,/zsGDBj+4MHjwQP+BwAAAAAAAAAAAAAAAAA=","9,11,85,26,20,8,23,40,57.8,/6NHnzhwbtyAwZ//BwAAAAAAAAAAAAAAAAA=","9,11,82,27,24,5,24,45,58,/0O+DBkw+PGDMWP+BwAAAAAAAAAAAAAAAAA=","9,11,85,26,24,5,25,49,58.1,/zNmDBz48MGAAR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,22,7,22,44,58.2,/wOGPXsw4MPg2TP+BwAAAAAAAAAAAAAAAAA=","9,11,84,27,20,6,25,42,58.3,/zNuHDw7dsDwBw/+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,21,6,24,45,58.4,/xs2Dx7w7sGAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,23,7,24,43,58.4,/3MG7Nk7cOCHAXP+BwAAAAAAAAAAAAAAAAA=","9,11,85,27,21,6,24,47,58.6,/zMGDnz4YMCAwZ//BwAAAAAAAAAAAAAAAAA=","9,11,82,26,23,6,26,43,58.7,/0O+DBn48O2YATv+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,23,8,22,40,58.8,/zsGf/4wYNi3AXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,21,7,23,46,58.9,/+8eDBjwbdiAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,26,22,6,26,46,58.9,/wOGP3gwcO7AGTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,23,4,28,44,59,/yNGvH48+MOAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,22,7,24,44,59.4,/2POHDgydOjAHTv+BwAAAAAAAAAAAAAAAAA=","9,11,83,28,21,6,25,42,59.5,/zNmDBz79sGAY8f+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,23,7,25,40,59.6,/4MHP3g49OuXAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,23,6,27,39,59.7,/88fDJ584cLBsWP/BwAAAAAAAAAAAAAAAAA=","9,11,84,26,22,6,28,44,59.8,/zNmHDx4dsyAAc//BwAAAAAAAAAAAAAAAAA=","9,11,82,27,25,6,26,42,59.9,/3MGDP/wYeDMmTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,23,6,26,46,60.1,/wOmT5hw+PCBMWP+BwAAAAAAAAAAAAAAAAA=","9,11,82,27,25,5,28,44,60.4,/3MGDH/wYODMmTP+BwAAAAAAAAAAAAAAAAA=","9,11,84,27,25,8,24,41,60.6,/zNu3Dw4cMC4B8//BwAAAAAAAAAAAAAAAAA=","9,11,82,28,24,8,23,41,60.8,/+MGDP78YcDAuXP/BwAAAAAAAAAAAAAAAAA=","9,11,82,27,25,6,27,44,60.8,/3PmHDgw/MGDwYP/BwAAAAAAAAAAAAAAAAA=","9,11,82,28,23,9,22,41,60.9,/3Pm3j14YPDkCRP+BwAAAAAAAAAAAAAAAAA=","9,11,82,29,23,6,25,43,61.1,/2fOHBw48MOHYcP+BwAAAAAAAAAAAAAAAAA=","9,11,85,28,24,7,25,43,61.3,/xMmHD58YPz4AR/+BwAAAAAAAAAAAAAAAAA=","9,11,84,28,25,6,27,41,61.3,/3MGDP/wYeDIly/+BwAAAAAAAAAAAAAAAAA=","9,11,84,28,23,9,23,40,61.4,/3MOnDg9esCDZ8/+BwAAAAAAAAAAAAAAAAA=","9,11,82,28,21,8,24,46,61.5,/8uWLRiwe/CAAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,28,22,10,22,41,61.7,/2PevB078MGD4QP+BwAAAAAAAAAAAAAAAAA=","9,11,82,28,25,9,23,41,61.9,/3MGDvz4YcCM2bP/BwAAAAAAAAAAAAAAAAA=","9,11,82,29,24,7,24,45,62,/wM+DB/w8OHLESP+BwAAAAAAAAAAAAAAAAA=","9,11,82,28,25,7,26,43,62.1,/wOGf/gw+PGDAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,29,27,7,25,39,62.2,/3MGjH//4MHAmTP/BwAAAAAAAAAAAAAAAAA=","9,11,82,28,24,7,27,44,62.6,/xOmXzhwZszAgTv/BwAAAAAAAAAAAAAAAAA=","9,11,84,30,23,7,25,41,62.8,/3MGDP/wYfDjBw/+BwAAAAAAAAAAAAAAAAA=","9,11,82,28,25,8,26,42,62.9,/2PePBgw+POHAXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,30,25,6,26,42,62.9,/3MGjH37YPDgGTP+BwAAAAAAAAAAAAAAAAA=","9,11,82,29,23,8,24,47,63,/xOmTxgw4MG7AXP+BwAAAAAAAAAAAAAAAAA=","9,11,82,29,21,8,26,43,63.3,/8MHDB594sTBsWP/BwAAAAAAAAAAAAAAAAA=","9,11,84,29,24,9,23,46,63.5,/zNmDhz4YcCgR4/+BwAAAAAAAAAAAAAAAAA=","9,11,82,29,26,7,26,45,63.5,/2PGPHgwePCE6RP+BwAAAAAAAAAAAAAAAAA=","9,11,82,28,24,9,25,46,63.7,/y9ejBw48MGD4QP+BwAAAAAAAAAAAAAAAAA=","9,11,82,29,25,9,24,43,63.8,/3PmDhz4YcDg2TP+BwAAAAAAAAAAAAAAAAA=","9,11,84,29,23,11,23,40,64.4,/2PGnj14YPToFw/+BwAAAAAAAAAAAAAAAAA="],
+["9,11,82,12,11,0,15,47,30.2,/wfuHRgwbsCYMWP+BwAAAAAAAAAAAAAAAAA=","9,11,85,15,12,0,17,36,33,/8MXrF+wfMCHz5//BwAAAAAAAAAAAAAAAAA=","9,11,82,15,11,1,16,42,34.1,/w/ePRg2aMDizYP/BwAAAAAAAAAAAAAAAAA=","9,11,82,16,14,1,16,40,35.4,/3sG7B048MGbN2P+BwAAAAAAAAAAAAAAAAA=","9,11,84,17,14,3,16,37,38,/wfv3r0zYMDIly//BwAAAAAAAAAAAAAAAAA=","9,11,85,17,13,2,18,41,38.5,/w8ePB584NixYR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,14,0,20,42,39.1,/zMG7tw5cMGyZcP+BwAAAAAAAAAAAAAAAAA=","9,11,85,17,16,1,20,41,39.4,/wOGffow+PfgAR/+BwAAAAAAAAAAAAAAAAA=","9,11,82,18,14,2,19,41,40.3,/+cOnBnz4MXbgQP/BwAAAAAAAAAAAAAAAAA=","9,11,85,19,14,2,19,37,40.7,/2/ePhy4YcGwbx/+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,15,1,20,43,41.5,/weuXbkwcODcgTv+BwAAAAAAAAAAAAAAAAA=","9,11,82,19,17,2,20,40,42.4,/9+GDbh8+8CkbQP+BwAAAAAAAAAAAAAAAAA=","9,11,82,21,15,1,20,41,43.1,/4N/D94w4cCZM2P+BwAAAAAAAAAAAAAAAAA=","9,11,85,21,17,3,19,37,44.4,/w9ejB24d8Dw7x/+BwAAAAAAAAAAAAAAAAA=","9,11,82,20,15,1,24,45,45.1,/8M3TDx48MSoUYP+BwAAAAAAAAAAAAAAAAA=","9,11,84,21,16,4,20,41,46.3,/+cOHBs2bcOgZw/+BwAAAAAAAAAAAAAAAAA=","9,11,83,22,16,3,23,41,48.1,/zt2Dtw4ZciRA+f/BwAAAAAAAAAAAAAAAAA=","9,11,82,22,20,4,21,41,48.8,/xu2DXrw/MGAOXP+BwAAAAAAAAAAAAAAAAA=","9,11,84,23,18,5,22,38,50.5,/8+ePRi4d+DQJ0/+BwAAAAAAAAAAAAAAAAA=","10,12,103,22,17,3,24,52,50.6,/z8YfIMFhttuuQEeeOf/AAAAAAAAAAAAAAA=","10,12,104,23,20,3,23,49,51.1,/w+44+65B15gk0E++eT/AAAAAAAAAAAAAAA=","10,12,101,23,19,4,21,52,51.2,/wffffADDjjvgIHHHuP/AAAAAAAAAAAAAAA=","10,12,102,23,19,3,24,53,52.1,/38f/IEHBh544AMOOP7/AAAAAAAAAAAAAAA=","10,12,101,24,18,2,24,61,53.1,/wcYYPAPBhtogCG+Hvr/AAAAAAAAAAAAAAA=","10,12,101,24,17,2,25,60,53.4,/z8YZJsFB9xhgN0HGOD/AAAAAAAAAAAAAAA=","10,12,105,24,19,5,23,48,53.8,/4855oDzBhjuuQcG//3/AAAAAAAAAAAAAAA=","10,12,105,24,16,5,22,56,53.8,/3cYbKADTj55hNEH+OH/AAAAAAAAAAAAAAA=","10,12,102,25,20,2,25,55,54.3,/wce+IEHxhtgwAPvvPP/AAAAAAAAAAAAAAA=","10,12,101,24,21,3,26,50,54.3,/z/4ZthtNxz0mQcGH+D/AAAAAAAAAAAAAAA=","10,12,104,24,19,5,23,56,55,/38aaKaRDrjxxgEH+OD/AAAAAAAAAAAAAAA=","10,12,101,25,22,5,24,51,56.5,/wf/YYCdB374iSeHHPL/AAAAAAAAAAAAAAA=","10,12,101,26,23,3,25,53,56.5,//cccMwXHxhggA023/z/AAAAAAAAAAAAAAA=","10,12,102,25,20,3,28,53,56.7,/x9++4kBBhh8gguuueb/AAAAAAAAAAAAAAA=","10,12,105,26,20,5,25,48,57.2,/z8YfPLLLzjgjoEH/vn/AAAAAAAAAAAAAAA=","10,12,104,26,22,3,26,57,57.6,/8cZYIA9Bhxw0G8/+OD/AAAAAAAAAAAAAAA=","10,12,101,26,22,6,24,50,58.3,/2+++YAB5p77jgMOGOf/AAAAAAAAAAAAAAA=","10,12,101,25,21,4,27,63,58.9,/x94ZsgBBxxggIFmm+H/AAAAAAAAAAAAAAA=","10,12,101,27,20,4,28,55,60,/8cdcMAdBhnsgw++Geb/AAAAAAAAAAAAAAA=","10,12,101,27,23,4,28,55,60.7,/wcY74AD7ph74IF32OH/AAAAAAAAAAAAAAA=","10,12,101,28,26,3,29,54,61.7,/+cYaLcdBh/8gQeGGeb/AAAAAAAAAAAAAAA=","10,12,104,28,25,7,25,54,63.1,/+cZcM8BB/xhoIE++uj/AAAAAAAAAAAAAAA=","10,12,101,29,24,6,27,58,64.7,/z8ZZJYLDjhggDHGHvv/AAAAAAAAAAAAAAA=","10,12,101,29,23,7,28,55,65.6,/wfYeeARRjvlgAPnnPP/AAAAAAAAAAAAAAA=","10,12,104,25,26,7,26,55,67.1,/we47aIDBh98gQ2G+eb/AAAAAAAAAAAAAAA=","10,13,111,30,24,8,26,58,67.1,/2eY/fALrrtg8gEmmGHw/wMAAAAAAAAAAAA=","10,13,111,31,24,6,27,61,67.1,/4cbYLaZBjjgjrsPHmC4/wMAAAAAAAAAAAA=","10,13,111,31,26,7,26,57,67.3,/4cZ5oMBdt99hwEmmG66/wMAAAAAAAAAAAA=","10,13,115,29,23,6,32,57,67.4,/8888MBhv/hgkG0WGPyH/wMAAAAAAAAAAAA=","10,13,111,30,25,9,24,60,67.4,/4f74PMBBth888EHGGCO/wMAAAAAAAAAAAA=","10,13,112,30,26,8,25,62,67.5,/zfeeICBdtthgAEOOOec/wMAAAAAAAAAAAA=","10,13,114,32,26,5,27,61,67.5,/78YYostB7zzwAOGGOaD/wMAAAAAAAAAAAA=","10,13,111,31,25,4,31,60,67.6,/z8YYITXXxhh4J13GGC8/wMAAAAAAAAAAAA=","10,13,114,31,23,9,24,58,67.7,/4cbYPPFB3j8gUeGHfDD/wMAAAAAAAAAAAA=","10,13,115,29,26,6,30,64,67.8,/8cY44wDjhliwD0HHPCH/wMAAAAAAAAAAAA=","10,13,113,32,27,6,27,55,67.9,/x94Y+iBN9hgs4FGeP31/wMAAAAAAAAAAAA=","10,13,111,30,25,6,30,60,68,/2eYYfABxnvgmWG+GWCe/wMAAAAAAAAAAAA=","10,13,111,31,24,7,27,61,68.1,/+cZ4IEHBtxwww0Gnnnm/wMAAAAAAAAAAAA=","10,13,112,31,26,5,29,64,68.2,/+888MABHnhssAEOOOaY/wMAAAAAAAAAAAA=","10,13,115,30,28,6,30,58,68.3,/w+448ADB/32gw8GG+iH/wMAAAAAAAAAAAA=","10,13,113,32,25,4,32,55,68.5,/8cZ4PDbbzhskAEffPON/wMAAAAAAAAAAAA=","10,13,112,31,25,7,28,58,68.5,/4f7brgBBnji7YFHPuGE/wMAAAAAAAAAAAA=","10,13,111,29,23,7,30,53,68.5,/wfeeYddBn30wWGH2WDz/wMAAAAAAAAAAAA=","10,13,112,31,28,5,31,56,68.6,/z8YfPDHH3hg5LEPOOaY/wMAAAAAAAAAAAA=","10,13,114,31,26,8,27,55,68.7,/z8c9tADbh9hgAE+/fbD/wMAAAAAAAAAAAA=","10,13,115,31,25,8,26,61,68.8,/w84+eQRBvhg4J13GOCH/wMAAAAAAAAAAAA=","10,13,111,31,25,5,30,65,68.8,/+cYYICRTz7hgMEn2Hjg/wMAAAAAAAAAAAA=","10,13,112,30,26,6,31,60,68.8,/w8/4bRRBhhk2AMPvOOO/wMAAAAAAAAAAAA=","10,13,113,31,27,8,27,55,68.9,/+cZYIDbTjtg9NkHf+C5/wMAAAAAAAAAAAA=","10,13,111,31,27,6,30,57,69,/0deeYWVBvtggLFffmDw/wMAAAAAAAAAAAA=","10,13,111,31,27,9,26,53,69,/38e+OMPBhhgmG+/HXCe/wMAAAAAAAAAAAA=","10,13,113,32,26,8,26,55,69,/zfYfIALbjh89NkHeOD5/wMAAAAAAAAAAAA=","10,13,114,31,27,7,27,63,69.1,/88554ABhh9gwAU3HeST/wMAAAAAAAAAAAA=","10,13,114,32,24,7,29,53,69.2,//cc8M4DzxhhsIE++Pzz/wMAAAAAAAAAAAA=","10,13,111,31,27,7,28,60,69.2,/+cYYIPtNxjw3HMPGGCc/wMAAAAAAAAAAAA=","10,13,115,31,26,5,31,63,69.3,/4f7YICxjjrogAlmH+CH/wMAAAAAAAAAAAA=","10,13,111,31,25,6,30,62,69.3,/8d888EBN1hg+AceGHyA/wMAAAAAAAAAAAA=","10,13,111,30,25,8,30,56,69.4,/wea6647Dph11kF3GWCO/wMAAAAAAAAAAAA=","10,13,115,31,26,7,29,59,69.5,/9dZZ8FhjzzggAMGHvjn/wMAAAAAAAAAAAA=","10,13,111,31,27,8,27,60,69.6,/x97bYQTDrhzwD0HHGCO/wMAAAAAAAAAAAA=","10,13,111,31,24,8,28,60,69.6,/z8Z5JEHhvvgg8E3X2CA/wMAAAAAAAAAAAA=","10,13,115,31,27,9,27,54,69.7,/0c++YQDhhvugfcGGPz3/wMAAAAAAAAAAAA=","10,13,112,31,25,6,31,61,69.8,/+eYc8BhN1lg8AEOPfbA/wMAAAAAAAAAAAA=","10,13,111,32,26,6,29,62,69.9,/zcYbJADr712ggkGnnuA/wMAAAAAAAAAAAA=","10,13,112,31,27,5,33,59,70,/598csgPBxhgtFFOPPDO/wMAAAAAAAAAAAA=","10,13,111,32,24,5,32,61,70.2,/2eYeeABBhjn3QefHHKI/wMAAAAAAAAAAAA=","10,13,111,31,24,5,34,60,70.2,/++888AzxhhgmCk2Gmim/wMAAAAAAAAAAAA=","10,13,111,32,26,6,31,57,70.3,/4fZZsEBD7zjjoEH3nmH/wMAAAAAAAAAAAA=","10,13,112,31,26,9,26,64,70.4,/z8ZZJYLDjzwwAFGuumg/wMAAAAAAAAAAAA=","10,13,111,31,28,5,33,60,70.4,/+cYYLjnHhhsowUGnHPO/wMAAAAAAAAAAAA=","10,13,112,31,26,8,29,59,70.5,/4cc8sshFthgkMkuuPzy/wMAAAAAAAAAAAA=","10,13,111,31,27,9,27,59,70.5,/wc/4OabBxhg74F/GGCc/wMAAAAAAAAAAAA=","10,13,111,32,26,6,31,59,70.6,/2efYYABHn32wUGX2WDw/wMAAAAAAAAAAAA=","10,13,112,32,25,7,29,62,70.7,/z8ccMAdBhhg4IPvPuCe/wMAAAAAAAAAAAA=","10,13,111,31,27,9,27,61,70.8,/z8ZZJcB7z3wgAEG3nuA/wMAAAAAAAAAAAA=","10,13,113,32,27,10,26,52,70.8,/88554ALpp9g8sEfeO65/wMAAAAAAAAAAAA=","10,13,114,31,27,7,31,59,70.8,/995YPDRTzjh4IEHGODz/wMAAAAAAAAAAAA=","10,13,111,33,30,5,30,60,71,/2eeeeAHHhj8hwEW2GaY/wMAAAAAAAAAAAA=","10,13,114,32,27,6,31,60,71,/8874ICBB575hhsOHPDD/wMAAAAAAAAAAAA=","10,13,111,31,26,7,31,62,71.1,/x94dsgBDzji7IEX2GDw/wMAAAAAAAAAAAA=","10,13,111,32,26,5,32,65,71.1,/8cZ4M4DjzxiiIFHHmGE/wMAAAAAAAAAAAA=","10,13,111,32,27,8,29,56,71.2,/+cdcNZRHnnkgSGG/nrg/wMAAAAAAAAAAAA=","10,13,111,33,26,7,28,62,71.3,/88++4wDBphhwgE3XGC4/wMAAAAAAAAAAAA=","10,13,114,32,29,10,25,57,71.3,/2eYYeCBP/7g8wEG+uij/wMAAAAAAAAAAAA=","10,13,111,33,25,8,28,57,71.3,/wcb7IF3xx13wANOuHng/wMAAAAAAAAAAAA=","10,13,111,32,27,7,29,64,71.4,/38Y4OOBJ7jgiiOOGGCc/wMAAAAAAAAAAAA=","10,13,111,32,26,6,32,60,71.4,/yefYLJBFthm0A8/HHCO/wMAAAAAAAAAAAA=","10,13,114,32,27,5,34,58,71.5,/8cZcM4DzzjjoNFmGPjj/wMAAAAAAAAAAAA=","10,13,114,33,27,7,30,54,71.5,/4fYeukhHnhn3AGH/eaD/wMAAAAAAAAAAAA=","10,13,111,31,25,7,32,56,71.6,/8cd8NxzDhh+gB8GHnju/wMAAAAAAAAAAAA=","10,13,113,33,26,6,30,63,71.7,/4ebYLaDDjhg0GEHfOC5/wMAAAAAAAAAAAA=","10,13,111,33,28,9,26,57,71.8,/z/5dNABB9h554EX2GaY/wMAAAAAAAAAAAA=","10,13,115,33,27,8,27,61,71.8,/xdfYLkBHnh22A0XGOCH/wMAAAAAAAAAAAA=","10,13,112,31,24,10,28,62,71.9,/6+55sJJBx10kAEOOOOM/wMAAAAAAAAAAAA=","10,13,111,32,28,7,30,63,72.1,/+cYYIAHn310gEEmnXTS/wMAAAAAAAAAAAA=","10,13,113,32,26,7,32,59,72.2,/yeYYPLDDz/hzAGHfOKJ/wMAAAAAAAAAAAA=","10,13,111,33,28,8,29,55,72.3,/z/47oPBB9hg4qPPPmCc/wMAAAAAAAAAAAA=","10,13,111,32,29,6,32,62,72.3,/8cc88Ajjhh64ANOuWWQ/wMAAAAAAAAAAAA=","10,13,111,33,28,6,32,57,72.3,/8854ILZBvvsgwEGnnuO/wMAAAAAAAAAAAA=","10,13,113,33,29,7,29,61,72.4,/8c54OyzzxhgjwEGeOCZ/wMAAAAAAAAAAAA=","10,13,111,32,29,7,31,60,72.4,/8cZ54ADDh988A8+GHjg/wMAAAAAAAAAAAA=","10,13,111,32,26,8,31,58,72.5,/3ceeI4D7z1wwDnmGGCc/wMAAAAAAAAAAAA=","10,13,111,34,25,7,29,61,72.5,/597YNwBB/xyiCUWWH6A/wMAAAAAAAAAAAA=","10,13,111,32,26,10,28,57,72.5,/2eYeeAddthx0E032WCw/wMAAAAAAAAAAAA=","10,13,111,33,30,9,27,56,72.6,/x94fPANFhjugRdeHnnk/wMAAAAAAAAAAAA=","10,13,114,32,28,7,32,59,72.6,/+cYYJhnnn1wwAF/GeyD/wMAAAAAAAAAAAA=","10,13,111,32,27,10,28,57,72.8,/59/4NlBB1xii6GffmCA/wMAAAAAAAAAAAA=","10,13,111,33,29,7,30,60,72.8,/+cYYIPNBvth8MknmGC6/wMAAAAAAAAAAAA=","10,13,111,32,29,10,27,59,72.8,/59/YLCBfhh4gAWWW264/wMAAAAAAAAAAAA=","10,13,111,33,28,6,31,65,72.9,/3cYfIFthhjwwQceGmyA/wMAAAAAAAAAAAA=","10,13,111,34,31,5,32,57,73,/wfcdtMNBhvphoPPHmOM/wMAAAAAAAAAAAA=","10,13,113,33,28,8,30,56,73,/+cccIDBP/jug4HGeuuh/wMAAAAAAAAAAAA=","10,13,111,34,29,7,29,59,73.1,/194YeSFNx5guAceGHzw/wMAAAAAAAAAAAA=","10,13,112,33,26,7,31,62,73.1,/wcf4JtBNpx20AEPOOC8/wMAAAAAAAAAAAA=","10,13,111,33,27,8,30,58,73.1,/wd59dUXRxhg4LnnGGCe/wMAAAAAAAAAAAA=","10,13,111,33,26,10,26,62,73.1,/+eee44BJtxwwA8GmGGG/wMAAAAAAAAAAAA=","10,13,111,33,29,10,25,63,73.3,/4fZZtkBB3zgkcEW2HyA/wMAAAAAAAAAAAA=","10,13,111,34,28,7,30,58,73.3,//cY4J0HRpl10FsvOGCO/wMAAAAAAAAAAAA=","10,13,114,34,29,8,28,59,73.4,/+cY4IfBB/jskwEHHPab/wMAAAAAAAAAAAA=","10,13,111,33,29,9,28,60,73.6,/z/7bLABHnlmwAEnnWSS/wMAAAAAAAAAAAA=","10,13,112,34,29,7,30,59,73.6,/+cYaLAPPhh44ANOO+20/wMAAAAAAAAAAAA=","10,13,113,34,29,10,27,51,73.7,/8dZYPPBP//g02EHfOC5/wMAAAAAAAAAAAA=","10,13,112,32,29,8,31,62,73.7,/+cc8McBNlhosAEOOPju/wMAAAAAAAAAAAA=","10,13,111,33,28,9,28,62,73.7,/88598AzhxhggN8GGmDw/wMAAAAAAAAAAAA=","10,13,111,33,29,8,30,60,73.8,/z8YaLAfBhjosw8GnHPO/wMAAAAAAAAAAAA=","10,13,111,33,29,9,29,58,73.9,/7/55sNBBx30kAPOGGOM/wMAAAAAAAAAAAA=","10,13,114,33,28,8,31,58,73.9,/2eYYeC577jjwDHHHOCD/wMAAAAAAAAAAAA=","10,13,111,33,28,7,32,61,74,/8cZ54E3RhpsgAefHXaA/wMAAAAAAAAAAAA=","10,13,111,34,28,6,32,62,74.1,/z8ffIABhnn2wQF3GGCc/wMAAAAAAAAAAAA=","10,13,111,34,30,6,31,64,74.2,/2eYYeC3X3hggIEnnmCC/wMAAAAAAAAAAAA=","10,13,111,34,29,11,26,52,74.2,/ye//IIDJt544C++HXDO/wMAAAAAAAAAAAA=","10,13,111,33,29,8,30,63,74.3,/8cZcMBvB9lggYFmmmmm/wMAAAAAAAAAAAA=","10,13,113,34,30,8,29,59,74.3,/0c++YQDZp9g+AEeeeSR/wMAAAAAAAAAAAA=","10,13,111,34,29,5,35,57,74.3,/5dZZoGBZ77hhgMPHHfc/wMAAAAAAAAAAAA=","10,13,111,33,28,8,31,61,74.3,/+cccNhtFxhg8AlmHniO/wMAAAAAAAAAAAA=","10,13,111,33,26,7,34,59,74.4,/yef4LoLDjhg7JEX3mDw/wMAAAAAAAAAAAA=","10,13,111,33,30,8,30,64,74.6,/wcY/IFHB910wSHGGGCe/wMAAAAAAAAAAAA=","10,13,113,34,28,8,30,60,74.6,/+cZcMBnHxlggE8Ge+D5/wMAAAAAAAAAAAA=","10,13,111,34,26,8,31,59,74.6,/wdfYe2FR5jhwDPPHHOA/wMAAAAAAAAAAAA=","10,13,111,33,28,8,32,59,74.6,/x9/YIihjz74gAMnnXSS/wMAAAAAAAAAAAA=","10,13,111,32,28,9,31,63,74.7,/+854PQRRhlkkEEm3HLI/wMAAAAAAAAAAAA=","10,13,114,33,28,8,33,56,74.8,/78ZZpsJDzzwjDPGHviD/wMAAAAAAAAAAAA=","10,13,111,30,31,9,27,63,74.8,/2eYYeCddxhgoMUWWGaZ/wMAAAAAAAAAAAA=","10,13,111,34,28,5,35,62,74.9,/wef4YIDDzxzhIEn3mDw/wMAAAAAAAAAAAA=","10,13,111,34,28,7,31,65,75,/zfYbJABHnjwySGHGGCe/wMAAAAAAAAAAAA=","10,13,111,34,29,8,30,61,75,/+854OyRBzj8hgsGGGD4/wMAAAAAAAAAAAA=","10,13,111,35,27,7,31,60,75,/wce+o0HBjjh9BNGGHju/wMAAAAAAAAAAAA=","10,13,111,34,30,10,26,63,75,/yeYYtoBp9xiiC8G2GGH/wMAAAAAAAAAAAA=","10,13,111,34,26,7,33,61,75.1,/wce+YYDDhh8gHEefHbY/wMAAAAAAAAAAAA=","10,13,111,34,30,10,29,52,75.2,/99558Fht1xg4IHnnmOO/wMAAAAAAAAAAAA=","10,13,111,33,27,7,34,63,75.3,/3cYeOA7DrhgwgkH3WWQ/wMAAAAAAAAAAAA=","10,13,112,33,30,9,29,66,75.3,/3cYYICPBx5guOEOOOCc/wMAAAAAAAAAAAA=","10,13,114,27,29,10,28,59,75.5,/2+++YARRhzxxQfHGOKD/wMAAAAAAAAAAAA=","10,13,111,34,29,10,29,55,75.5,/wcc9tsPBxj8gRfeGHju/wMAAAAAAAAAAAA=","10,13,113,34,28,10,27,65,75.6,/wccc8gDDjjjiAGHfPaB/wMAAAAAAAAAAAA=","10,13,111,34,29,9,30,59,75.6,/z8eeIDdBx9g4I8/GGCc/wMAAAAAAAAAAAA=","10,13,114,34,28,7,33,62,75.7,/wcY+ushhrjghkMGHfTD/wMAAAAAAAAAAAA=","10,13,114,34,26,11,28,58,75.7,/0cc9dFHB5jgmmsOGOyz/wMAAAAAAAAAAAA=","10,13,113,34,29,11,28,55,75.9,/8874ITRR198gQWGePvh/wMAAAAAAAAAAAA=","10,13,112,34,30,8,31,62,75.9,/wf4bZABPhlmwAPPPOOM/wMAAAAAAAAAAAA=","10,13,114,34,29,11,29,52,76,/+cYYIPFB3/gnQG//fbD/wMAAAAAAAAAAAA=","10,13,111,34,30,8,32,59,76.1,/0cY/YUHhx30gw8Gmm2G/wMAAAAAAAAAAAA=","10,13,113,34,28,5,38,58,76.1,/8cZYPgD7jhw3gFHeOH1/wMAAAAAAAAAAAA=","10,13,111,34,31,11,26,62,76.1,/wdee4kFlh9gwCefHGKI/wMAAAAAAAAAAAA=","10,13,115,34,30,10,30,55,76.3,/8cZYIPFB3/g5bcHGPjn/wMAAAAAAAAAAAA=","10,13,111,35,30,7,33,57,76.3,/2eY7aYD7ph74B0GH2Cc/wMAAAAAAAAAAAA=","10,13,111,33,30,9,29,60,76.4,/xdfYIEBPxx2kAkmn3zy/wMAAAAAAAAAAAA=","10,13,114,35,30,10,28,58,76.5,/+cc8N0HBh547wEGGP6D/wMAAAAAAAAAAAA=","10,13,111,34,30,8,32,62,76.5,/wf5ZJABhnnmwXEHnGOO/wMAAAAAAAAAAAA=","10,13,115,35,28,10,29,57,76.5,/8854JTRXnhggA23HfTH/wMAAAAAAAAAAAA=","10,13,111,35,28,10,28,61,76.6,/2e++YCTRnvhgYEmmmiC/wMAAAAAAAAAAAA=","10,13,111,34,30,9,31,60,76.6,/5955oEBBvhtkA8HHHDP/wMAAAAAAAAAAAA=","10,13,112,34,30,11,28,59,76.7,/3fcccANNth44AMOP+Cc/wMAAAAAAAAAAAA=","10,13,115,35,26,8,33,59,76.8,/wce+4wDDzx2mA0WGPyH/wMAAAAAAAAAAAA=","10,13,114,35,31,7,32,64,77,/+cZYI+BB77jgAMGHPDD/wMAAAAAAAAAAAA=","10,13,111,35,28,9,31,60,77.2,/wcee4QDzjlwwG+/GGC4/wMAAAAAAAAAAAA=","10,13,111,34,31,7,34,64,77.2,/wcY4fQTDhh8gE+GHXDH/wMAAAAAAAAAAAA=","10,13,111,36,27,9,31,56,77.4,/99554GBBz7hpsMm2Hjg/wMAAAAAAAAAAAA=","10,13,111,34,31,8,34,59,77.5,/+cZYLgHHhh88hkGnHPO/wMAAAAAAAAAAAA=","10,13,111,35,29,9,31,61,77.5,/4cbYNtlBxzzjAMOGG64/wMAAAAAAAAAAAA=","10,13,111,35,28,11,29,58,77.7,/2eZZZAXXhh54A022Hzw/wMAAAAAAAAAAAA=","10,13,112,35,28,9,32,60,77.8,/x94dtgBB/xhgOGOO+Cc/wMAAAAAAAAAAAA=","10,13,113,36,30,9,31,56,78,/+e4884Dhx1ig8UHf+CB/wMAAAAAAAAAAAA=","10,13,114,35,30,11,29,58,78.1,/995YISZD77gsskmG+CD/wMAAAAAAAAAAAA=","10,13,113,36,29,9,30,63,78.3,/+cc8MADDhh8gAEffPaZ/wMAAAAAAAAAAAA=","10,13,111,35,31,11,29,58,78.3,/995YPgBBj/ggBNuH3zw/wMAAAAAAAAAAAA=","10,13,111,36,33,9,29,63,78.4,/2eYYdBtFxxggQ0G/2C4/wMAAAAAAAAAAAA=","10,13,111,35,29,11,29,62,78.5,/z8ccMARXnltgAF3HHCP/wMAAAAAAAAAAAA=","10,13,111,37,31,9,29,60,78.6,/8cY4+2HBx5ggC2WHXDc/wMAAAAAAAAAAAA=","10,13,111,35,29,11,30,60,78.8,/597YIABdt9hoM8+GGCO/wMAAAAAAAAAAAA=","10,13,115,36,28,8,34,59,78.9,/z8ddNBZLjjmkBFmGuin/wMAAAAAAAAAAAA=","10,13,111,35,30,8,34,64,79,/4dbYIOBJ57ggsNPGGug/wMAAAAAAAAAAAA=","10,13,114,35,32,10,30,58,79.1,/+cY4MFnh/1g+AEGGPzz/wMAAAAAAAAAAAA=","10,13,111,36,31,10,30,60,79.2,/3cYYPgPBhhm2GMPPGec/wMAAAAAAAAAAAA=","10,13,112,36,29,10,31,60,79.4,/8dbYIthB5x3wBFOOP2E/wMAAAAAAAAAAAA=","10,13,111,35,29,8,35,64,79.4,/3cY7KEHhhjiyCMPnGGG/wMAAAAAAAAAAAA=","10,13,111,37,29,11,28,59,79.4,/z8fYIcBt910wF0GG2C4/wMAAAAAAAAAAAA=","10,13,111,35,29,13,28,60,79.6,/3fcccANFhj444F/GGCO/wMAAAAAAAAAAAA=","10,13,114,36,30,9,33,59,79.6,/594YuiBZ7j8gAMGHfbD/wMAAAAAAAAAAAA=","10,13,112,35,30,9,33,66,79.7,/3cY8MMBBxxiiKEPPuGE/wMAAAAAAAAAAAA=","10,13,111,35,30,13,28,60,79.8,/+cYYLCbLjjgzgHnnGOO/wMAAAAAAAAAAAA=","10,13,111,36,31,10,31,61,79.9,/0d++YXRBx9ggA+GG2Cc/wMAAAAAAAAAAAA=","10,13,111,35,32,8,36,60,80,/+cY4IPBRz/hhIMn3mDw/wMAAAAAAAAAAAA=","10,13,111,37,31,12,27,58,80.1,/+ce+IcBNtpsgwEX3HaY/wMAAAAAAAAAAAA=","10,13,115,37,29,10,31,59,80.2,/4cfYJwDDz10kA++GeSH/wMAAAAAAAAAAAA=","10,13,111,35,33,11,31,54,80.3,/4cZ5oMPBrrthoPvnmOO/wMAAAAAAAAAAAA=","10,13,111,37,31,10,31,57,80.3,/08++YQDxhh54A8Gn32G/wMAAAAAAAAAAAA=","10,13,111,35,32,11,33,55,80.5,/5999sEBfxlsgwXGHXDO/wMAAAAAAAAAAAA=","10,13,111,36,30,13,27,62,80.5,/2eYYeCPB/jgwwEH3GHw/wMAAAAAAAAAAAA=","10,13,111,36,33,10,32,59,80.6,/88998ABBp9ggwF/HHDO/wMAAAAAAAAAAAA=","10,13,111,36,32,11,29,66,80.7,/zfYbKAfBhhgwD0HnGGG/wMAAAAAAAAAAAA=","10,13,112,37,31,11,30,57,80.8,/8c54ICzxx5gjwEPPPfc/wMAAAAAAAAAAAA=","10,13,114,36,32,13,28,59,81,/yeY4sojjxxgwU0H/eST/wMAAAAAAAAAAAA=","10,13,111,37,31,11,30,59,81,/4f5ZpgNNxzwghsOHHPM/wMAAAAAAAAAAAA=","10,13,112,36,33,10,32,62,81.1,/2eaaaCBFth22GEPOOCc/wMAAAAAAAAAAAA=","10,13,111,37,32,11,29,62,81.1,/598csgBRrjh4JFHGG2w/wMAAAAAAAAAAAA=","10,13,114,36,30,11,32,60,81.2,/8cYY4wDD7xxhEEH/fST/wMAAAAAAAAAAAA=","10,13,111,37,32,10,32,58,81.3,/0cb7YQD7ph77gE+GGaY/wMAAAAAAAAAAAA=","10,13,111,36,31,10,33,63,81.5,/5dZZoFFBhvgjDMPnHGG/wMAAAAAAAAAAAA=","10,13,114,37,32,9,33,62,81.5,/8cZYPgDDrh9hAEG+Pjj/wMAAAAAAAAAAAA=","10,13,113,38,33,13,26,57,81.8,/8cZ98FnBx1gk2UGeOyx/wMAAAAAAAAAAAA=","10,13,111,36,32,11,32,61,81.8,/x94bJABjjnmwkknHWSX/wMAAAAAAAAAAAA=","10,13,111,36,32,13,29,62,82.1,/y+59NIDBxjggeeGG2CO/wMAAAAAAAAAAAA=","10,13,111,36,31,12,32,58,82.1,/995YPABvhtugAF+GHju/wMAAAAAAAAAAAA=","10,13,111,38,32,11,31,55,82.2,/zffYIA7Dj57iAfeHHPM/wMAAAAAAAAAAAA=","10,13,111,37,32,12,31,56,82.4,/+cY4L0HHhh88wkGnnuO/wMAAAAAAAAAAAA=","10,13,111,37,31,12,30,62,82.5,/2efYeCBN15ggA02H2CO/wMAAAAAAAAAAAA=","10,13,111,37,31,14,28,57,82.5,/3cY4LLLLhhg7rsPPmCc/wMAAAAAAAAAAAA=","10,13,114,38,28,10,34,59,82.9,/4f5ZtgBD7zjgBtGHviD/wMAAAAAAAAAAAA=","10,13,113,38,30,11,33,54,82.9,/995YIBBbrvh4KHfeOD5/wMAAAAAAAAAAAA=","10,13,112,37,30,11,33,61,83,/4cY+ushFtxwwBlPOOCc/wMAAAAAAAAAAAA=","10,13,113,37,33,12,32,55,83.1,/z8ZZNAHnx3kgwHGfvvh/wMAAAAAAAAAAAA=","10,13,111,38,33,10,32,63,83.3,/+eYe+ABPhhugA8GH2CO/wMAAAAAAAAAAAA=","10,13,112,37,33,11,34,55,83.3,/+cccMAfBt9gi2EPPPfc/wMAAAAAAAAAAAA=","10,13,111,37,31,8,37,66,83.3,/4f4YsgBR7zhgAPGG2Cc/wMAAAAAAAAAAAA=","10,13,113,37,31,13,30,61,83.4,/8cZcNhjDzhotBFGeumh/wMAAAAAAAAAAAA=","10,13,111,39,32,13,28,55,83.4,/4f55sMBB/xlsAdeHnnk/wMAAAAAAAAAAAA=","10,13,113,39,33,7,37,59,83.6,/wefYYQDDz12whkGf+Cd/wMAAAAAAAAAAAA=","10,13,111,38,33,10,34,58,83.7,/+cY4IDTTx9hsE8+HHDO/wMAAAAAAAAAAAA=","10,13,113,39,28,13,30,55,83.8,/x95dNANtxlkh4FHfvuB/wMAAAAAAAAAAAA=","10,13,111,38,31,10,34,62,83.9,/yeYboLDDjlgnAefHHLI/wMAAAAAAAAAAAA=","10,13,111,37,35,13,30,60,84,/+ce+IOB9hpogMF+GWCe/wMAAAAAAAAAAAA=","10,13,111,38,35,11,31,63,84,/88554BBpt1wwAceGWSQ/wMAAAAAAAAAAAA=","10,13,111,39,33,11,30,63,84.1,/zfYYPAfBhhgvAeeGWaY/wMAAAAAAAAAAAA=","10,13,111,38,31,12,31,63,84.3,/wcY+O6DzxhjwCGH/WCA/wMAAAAAAAAAAAA=","10,13,111,39,33,12,30,59,84.4,/7/55oMBBpj98gMOGGaY/wMAAAAAAAAAAAA=","10,13,111,38,34,12,31,61,84.6,/8cZYIivv/5ggM0nGGCG/wMAAAAAAAAAAAA=","10,13,111,40,33,10,32,59,84.6,/yec9toDTxjjgQcGnnmG/wMAAAAAAAAAAAA=","10,13,113,37,32,12,34,60,84.8,/9954IHBF99gwAFHfOOB/wMAAAAAAAAAAAA=","10,13,111,39,32,13,30,56,84.8,/+cZYINth3zwzTcGGHju/wMAAAAAAAAAAAA=","10,13,112,38,34,9,36,63,84.8,/0cZ5ZQDDp54g8EPOOCc/wMAAAAAAAAAAAA=","10,13,111,39,34,14,28,56,85,/+cY+OyzzxhosAeeGHro/wMAAAAAAAAAAAA=","10,13,111,38,34,11,34,59,85,/7/7YIAB5j74hguGH2Cc/wMAAAAAAAAAAAA=","10,13,112,39,32,10,34,62,85.1,/084/YQDBplmwwEPPOOM/wMAAAAAAAAAAAA=","10,13,114,39,34,12,32,55,85.3,/8d888EhjzngltEG+ODz/wMAAAAAAAAAAAA=","10,13,111,38,32,13,32,59,85.4,/6eYYuqhBx7jzDMPnGGG/wMAAAAAAAAAAAA=","10,13,111,38,33,13,32,59,85.7,/+cY4L0HHhh8gw22H2Cc/wMAAAAAAAAAAAA=","10,13,111,40,28,14,28,62,85.7,/4f+eogFth10wAUWWHjg/wMAAAAAAAAAAAA=","10,13,111,40,35,10,33,60,85.8,/+cYcNghH3hg4IHnnmOO/wMAAAAAAAAAAAA=","10,13,111,39,31,13,31,61,86,/wfffIIBxjjjzANHHGH0/wMAAAAAAAAAAAA=","10,13,111,40,30,12,31,63,86,/+cYYPgFNh54hwE22Gyw/wMAAAAAAAAAAAA=","10,13,111,39,34,13,30,63,86.3,/x95ZJABh330gUEGmWWW/wMAAAAAAAAAAAA=","10,13,113,40,32,11,34,57,86.4,/+eYc8BxDzjh5oEHfuC5/wMAAAAAAAAAAAA=","10,13,111,39,32,9,38,62,86.5,/+854IyRBttgwSGnnGKK/wMAAAAAAAAAAAA=","10,13,111,38,34,13,34,57,86.8,/+cccNhFNhj898EX2GC4/wMAAAAAAAAAAAA=","10,13,112,39,31,12,34,62,86.9,/+cZYIBfBtthoNkuOOCc/wMAAAAAAAAAAAA=","10,13,114,39,35,9,38,63,87.3,/z8YbLAZbjj4jBEGHPDD/wMAAAAAAAAAAAA=","10,13,111,40,33,13,32,58,87.5,/3cYcNhHH3hg8MU3H2CO/wMAAAAAAAAAAAA=","10,13,111,40,35,12,32,63,87.7,/3caaKMFBnzw2SE2WGDw/wMAAAAAAAAAAAA=","10,13,112,40,31,13,33,60,88,/8cbYLjtFhhgkFlPPfCc/wMAAAAAAAAAAAA=","10,13,114,39,35,14,31,63,88,/yeY5soD77xjgAEGGuyD/wMAAAAAAAAAAAA=","10,13,111,39,35,13,34,59,88.3,/+cYYIDhH3jh7YFnmGH2/wMAAAAAAAAAAAA=","10,13,111,41,31,14,31,57,88.3,/597YIivhx74gQeeG2CO/wMAAAAAAAAAAAA=","10,13,111,42,33,10,34,64,88.6,/+cYYIDhDjjslgkHnHOO/wMAAAAAAAAAAAA=","10,13,111,40,33,15,30,62,88.9,/ye4/oID5h544B8GGGCO/wMAAAAAAAAAAAA=","10,13,113,40,34,15,32,54,89.1,/8cZYPgDDj999gEeeO65/wMAAAAAAAAAAAA=","10,13,111,39,37,15,30,66,89.3,/wcZ5JYLDhhgwCffHGCO/wMAAAAAAAAAAAA=","10,13,111,42,35,11,34,61,89.6,/2eYYdBhH3xijAFmnnmG/wMAAAAAAAAAAAA=","10,13,114,42,33,12,34,58,89.7,/4d/4ImxBz7gzgOHHeSD/wMAAAAAAAAAAAA=","10,13,113,42,35,13,32,58,89.9,/4cZ5oIbDh99hoFGeuuh/wMAAAAAAAAAAAA=","10,13,112,41,35,13,34,58,90.1,/+e4884DJ9hg8MEPOOCc/wMAAAAAAAAAAAA="],
+["11,13,122,25,21,1,29,70,58.1,/x/+BhcY4ExvcpMBDGBAe/p/AAAAAAAAAAA=","11,13,122,26,22,3,25,71,59.1,/49zgAN8wABGuctBbnIDg/9/AAAAAAAAAAA=","11,13,122,28,24,4,26,71,63.1,/495wTsewA8G/oABLGhnA/h/AAAAAAAAAAA=","11,13,123,29,24,5,28,66,65.5,/89hTgPa2wB2MLpBHPjeB/h/AAAAAAAAAAA=","11,13,122,30,24,5,29,70,67.7,/w9sZyMY0MAGcIHL3e4A8/h/AAAAAAAAAAA=","11,13,123,31,25,4,31,76,70,/w/iE58YwAMeMtABHvAAx/h/AAAAAAAAAAA=","11,13,122,32,28,5,31,68,71.4,/w98AdsZ4DA/MKClLWHNC/5/AAAAAAAAAAA=","11,13,122,33,25,5,33,62,72.1,//9wsBOc7kQucPA73HGA8/h/AAAAAAAAAAA=","11,13,122,32,24,5,35,67,72.8,/5/nAIOZweQGt4FtDOOB4/x/AAAAAAAAAAA=","11,13,124,35,27,6,31,65,74.7,/495zG94wAA+NoDBPeAZz/5/AAAAAAAAAAA=","11,13,123,33,29,6,32,73,75,/z/mAQMY14gGNIYxDPSoR/x/AAAAAAAAAAA=","11,13,122,34,27,6,33,68,75.4,/5/lIDcZyA4GPOB1r2ABC/9/AAAAAAAAAAA=","11,13,122,35,29,6,33,70,77.1,/w9haE96wAvGfeADHGhwM/h/AAAAAAAAAAA=","11,13,125,36,26,7,32,69,77.8,/w9gmB/8wIAe9KYHDGHIH/5/AAAAAAAAAAA=","11,13,122,34,30,8,34,67,79.5,/3/kq0Md4wEPcYhLTGhzA/h/AAAAAAAAAAA=","11,13,123,36,32,9,32,71,82.3,/5/ylIMYwAMGPIDBHe4Cl/9/AAAAAAAAAAA=","11,13,122,37,33,11,31,67,83.2,/z9uAAvY+cAHcIcLH3jGM/h/AAAAAAAAAAA=","11,13,124,35,32,10,33,71,84.9,/9/jQCMa2QAGvoMFDOxBz/h/AAAAAAAAAAA=","11,13,122,37,34,10,33,70,86.1,/x/hSAca0Qje/oDBDWDAO/5/AAAAAAAAAAA=","12,15,157,38,30,6,38,99,87.6,/x/TAR3AAz2WARmQBdiAAZq3AZjx/w8AAAA=","12,15,158,36,31,10,37,95,88.7,///4DxiMBVzIgRzIgRiAgR7p2ziA/w8AAAA=","12,15,157,39,33,6,39,94,89.1,/x+c3VmAgfi4ARiADxjgB3iHdxzA/w8AAAA=","12,15,158,38,33,8,39,92,89.8,/5+HAZjzAZiiqduAAZqwGTiQO7mT/w8AAAA=","12,15,158,39,31,7,40,97,90.8,/1/iJViKhRnAAXzIgRiAERzR2z3A/w8AAAA=","12,15,157,41,36,5,41,91,91.5,//+NwRqsBxjPBVyAQdul3RiAARie/w8AAAA=","12,15,159,42,35,8,37,93,93.2,//+eDxiAAZi4C7iACR+AARuBt3u4/w8AAAA=","12,15,157,37,38,11,36,81,94.3,///4DxjaoX3bB3iWYR3QQT2GAxie/w8AAAA=","12,15,159,42,36,7,39,99,94.4,/x+AcRqhAzuAAR/wAfjAgRzMB3jg/w8AAAA=","12,15,157,43,33,9,38,98,96.1,///NwRzAgziYIxiSARmAQRmVURuF/w8AAAA=","12,15,157,42,34,8,42,96,96.4,/x+XAVmADRikbxqgcTqAG7iwAxqO/w8AAAA=","12,15,161,41,36,9,43,92,97.8,/x/A2z2EAzqgIRquBxi8DxiAwf3B/w8AAAA=","12,15,157,44,39,11,38,88,98.8,/3/g4R7iD/iAARmQszmBAzzTMR3T/w8AAAA=","12,15,159,44,39,13,37,89,100.3,/z+DAzugC5jGQRzAz/iMwXiAR37k/w8AAAA=","12,15,158,44,39,9,42,96,100.4,/9/gAV6AHRi4FxqDAZiBARzKuz3A/w8AAAA=","12,15,158,43,35,11,41,94,101.7,/3/wBxjgAd6AxRiMARiYkTnZEzzN/w8AAAA=","12,15,157,44,40,11,42,90,102.7,/x/u5ViArRuKNViAQbzdGxyAAZzD/w8AAAA=","12,15,159,46,38,12,41,90,103.7,/x/mYT7gcxinARqyNxiAEdnRgX3A/w8AAAA=","12,15,157,47,39,10,41,98,104.1,/3+CoRmaAZiA6ZjOAzyAgRugAdjx/w8AAAA=","12,15,157,42,38,13,41,90,104.7,/9/jAd7hHRiAATuTEzjcAxzeBViY/w8AAAA=","12,15,160,46,41,12,41,98,105.5,/x+AAdjlRRiGBxzERdyFARiIj/uA/w8AAAA=","12,15,157,48,39,13,39,94,106.3,/x+eB3iWQR3QOR2CATiCIz3QgR2D/w8AAAA=","12,15,159,46,41,12,44,97,107.2,/x+YmRmBgzuAAxj2AViwDRqMgX7g/w8AAAA=","12,15,157,48,41,14,40,87,108.3,/3/O53yAMRjgFV6BFRqkQduEDdzG/w8AAAA=","12,15,157,46,42,10,46,92,108.8,/3/swV7gHRiAdxiBAdzQJRmDBxiP/w8AAAA=","13,16,183,48,39,13,40,107,108.8,///Mh8ExO2AHYAAtoS02ABbAsht0O2CH//8=","13,16,184,48,41,8,48,108,109.2,/78eFsAAWHg7YEBuzCU4JgbcAbgDd+fg/P8=","13,16,183,47,41,11,44,113,109.5,//8AxsEhPwADbJJNgmk3gQbABlgcA3g8//8=","13,16,183,47,39,11,45,115,110,/z/gB8AA2ME7Y0BOwBkwkCfCBBpgc2DO//8=","13,16,185,48,40,8,50,107,110.1,//+OH8DgmN0T4BDcukE3AybYQBgIA/kB//8=","13,16,186,46,42,11,42,112,110.4,//+5P8cAeASP8AEOxIF4GA7IgBkAA/JD/v8=","13,16,183,48,43,9,47,112,110.6,//8wnsAzGMCDYwMMgA/zYQbsAlwDK2Dg/f8=","13,16,184,47,39,8,53,109,110.9,//+DB/W4fhADYgaMgINwMAfgcBhuB+ge/P8=","13,16,183,48,42,10,47,109,111,/7/Bt/tGGAALaMMNgsN+AA7AAF2ku2YQ/P8=","13,16,183,48,43,9,47,115,111,/394DsDNGQgPaAB9sSGwTBbMBhiAA3AO/v8=","13,16,183,49,42,11,45,106,111.3,/78zdsbAmAEzZsYO2AF4YM/EEHg4Y2CM//8=","13,16,183,49,43,8,49,109,111.3,//8YBsBu3wEDbgEtgW04AHfgKBkks20G/P8=","13,16,184,48,40,8,49,120,111.4,//9gR+AaWEADaAAM8OEwwAbQBbgBB/AO/v8=","13,16,183,47,39,11,48,113,111.6,/z8dJsAAGk2jaQS9gAcwYAbskN0CW2Dj/P8=","13,16,183,50,41,8,48,111,111.6,/38DD+DROQpDeAgPiDE3AhbwDhgwP2bA/P8=","13,16,185,46,43,12,44,105,111.8,//9BhskweGYP7I2NgTF0gA7AgHiST/YJ/v8=","13,16,184,49,42,9,47,105,112.4,/z8PBsAcH+AbYOsNgSfwoB/HALpBB+we/P8=","13,16,185,49,42,9,48,115,112.5,/38DDsyBOINjcwwOwCEwHAb4EB8Cw+AB//8=","13,16,183,47,42,13,41,117,112.5,/z/wBsA9OPAHYABM4w08gHfAAhhAA2w8/P8=","13,16,186,48,39,10,48,122,112.9,/z8PBsDgOlAHaCCNhBEwBh7gYBwAA+CD//8=","13,16,185,51,43,10,46,105,112.9,//8ZPsAAHsjLeQFsgGHxIQbGDhyQ4/Jd/v8=","13,16,184,50,41,12,43,114,113.1,/38PDtgAGgJD8Ak+wBEwDgfgKDyFN+Dw/P8=","13,16,185,50,42,13,41,115,113.3,/z9gls2i2QADZ4EshNWwAgbAANpFo+wR/P8=","13,16,184,50,42,11,45,113,113.3,/z8YNssGHbAH8AAejIM1sAbQCBhxB+ge/P8=","13,16,183,49,42,14,42,114,113.7,//8AB+wBvYE34DYMhsEwAAbwAxiYE3Ni/v8=","13,16,184,50,42,9,48,117,113.8,/78MFvgCHwADaIS9gBcyYgbgADyCd+Eg/P8=","13,16,183,49,41,8,52,116,113.8,/z+gx8UIOAgH8SgOxQF4Dg7EgRyYA3AH/v8=","13,16,186,47,42,9,51,107,114,/3/cD/gNmAADeHAMogN0wEbBLhpMH+wb/P8=","13,16,183,50,41,9,49,118,114.3,/z8YHsAgXgYLYAMMwMH5AJ7BMNpAA2wP/P8=","13,16,183,49,42,10,47,125,114.3,/z8WBsIQGA4D8AAejSEwBAbwABhBu24Q/P8=","13,16,185,50,42,11,48,109,114.5,/38STvJJPsCDYBJewkt5YQ7AAJhBI+th/P8=","13,16,183,50,43,10,49,111,114.7,/7/gV8A4GSDD5gJcgBtwAIfsHBkAC3yZ//8=","13,16,184,51,43,8,51,111,114.8,//8ZPvAAmAMX8HAOiEEwyAfDABhg5+yc/f8=","13,16,183,50,40,10,50,113,114.9,//8Nh+2xPIADY0CMgxGzQBbARhkoE2EC//8=","13,16,183,49,41,10,51,117,115.3,/z8GBtpBuQk38QYOgkGwGwbAAHhAA24O/P8=","13,16,183,51,45,13,45,104,115.6,/3/Oz/kBGMCDeTcMgB804BbADhy8E3Ay/v8=","13,16,184,49,43,13,46,116,115.6,//9gBsGsmwADbAAdgENwGkfgADwoN+0G/P8=","13,16,185,50,41,8,54,114,115.7,/z+BJ8AEGnBjYIQtosWwAQbOyH2Bb+AB/P8=","13,16,183,51,45,11,46,115,115.8,/z8wx+bLeACDY0AcgsN9AAbEgJsAG20g/P8=","13,16,183,51,44,10,46,123,115.8,///ABtkg2wELYAAOwAE4BI/AmThwA2AY/P8=","13,16,183,51,41,13,44,117,116.1,/z8ARsA4HsAD4BgdowM2HAbyAB7Mo2DE/f8=","13,16,183,51,42,10,50,112,116.2,/z84PsBHGA4DcAMunIHzAF7Aix2wA3Bw/P8=","13,16,184,52,44,11,48,107,116.6,/78DBttAmgEDaMBdgDs7IIfgcTjA5/gc//8=","13,16,183,52,45,13,46,102,116.9,/38Yb+tsHaBbYDkM4AE8uB/ACxgDA3yP//8=","13,16,183,51,47,8,53,112,117,/388DsDgGJAPcAAOw0Nyw27AAR/og2EH/P8=","13,16,187,53,46,10,48,108,117.2,/z/LBsEA2k4D6QMMo0F2AA7zbR4NA+AH//8=","13,16,185,51,43,11,51,108,117.4,///hB8FjeIAPcGAshAW4AQfBLhihD/cN/v8=","13,16,183,52,46,12,47,107,117.5,/3+H78CBGHbbYAEMoAf0xIbDAH8GD2AY//8=","13,16,183,52,43,15,42,112,117.6,/z+4B/BnGAADaINNh+E8gAfAATpDY20s/P8=","13,16,183,48,43,13,47,107,117.9,//+4B/cAHhhD62wdoCE0DAbIdJmAE3Di/v8=","13,16,184,51,41,13,48,113,117.9,//9xBs4DGBybYwAM7IExAEbEiDsDB/g4/P8=","13,16,185,52,46,11,47,118,118.1,/z/DZ8BMGDgDYCEshg04AD/ARxgIA+kh/f8=","13,16,185,52,45,14,46,104,118.2,/3/g7sAFOyhzYQIO0TG6YNfBAliyQ/YJ/v8=","13,16,183,53,47,14,43,108,118.4,/z8Oxt0DegCD8BDewgsySAbJZ/kAA3w4/P8=","13,16,185,51,44,14,46,114,118.5,/z8gxuW4PABnYAQOxsEwGDbAAhgEj/yR//8=","13,16,184,51,45,12,45,124,118.6,/z/AFsAGGByfcAAOgA8wgDfABBpgB+DA/f8=","13,16,184,51,43,11,52,113,118.8,//8BBtpg2IELcGA8iSEwBgb4AThQd+pO/P8=","13,16,184,51,47,15,45,110,118.9,/3/jb8AAmGDTaApcqIM1gAbA6D7FJ+DA/P8=","13,16,183,44,49,15,43,109,118.9,//+Eh8SSWQAD9sWO2wGwAxbgANwCW2bD/P8=","13,16,183,52,45,14,45,114,119.1,/z+AB/bZOBgDYFgOygGzADbAIP8GA2g4/f8=","13,16,183,46,45,12,50,102,119.3,///Bv8MQWPA7YMAewDt4cA/AgHsXA3A8/v8=","13,16,187,52,44,19,38,112,119.4,/7/BB8AC2I4DcQsuyQGxJtbEGlgYA+IH/P8=","13,16,183,47,43,12,51,115,119.5,//8Bht2TeAADYyAOwMNyQA7BYBsgI3Dk/v8=","13,16,183,52,45,14,46,113,119.5,//8hBvQAHgAD4I7dsQEwBy7wAR4MA2GP//8=","13,16,183,51,45,12,49,121,119.6,/z9wHsCAGHJH4AAfgAEw6AfBAFpwO2Dg/P8=","13,16,183,52,41,14,46,120,119.8,/z/gdsACGEADaALNgYFxEw7gZJyMG2Aw/P8=","13,16,183,51,46,12,50,118,119.9,//8Q3tobGgsDYTA8gAG4AQfGGHgBA2SA/P8=","13,16,183,53,45,9,55,108,120.2,//9whs4Q2CYLZJyO0ANwBo7QhJsG02AY//8=","13,16,183,52,44,14,48,111,120.2,/78HBtgAOgDXYSIMwAN5M0/gAFk7a2DB//8=","13,16,183,53,46,11,50,114,120.3,//8QB+IAPBp34YAO2AHwOwbEBJhAk2ky/P8=","13,16,184,52,45,13,49,107,120.5,/z8cjtsBGwYD+B0/gAc2mBbBDhyAB/Bm/v8=","13,16,183,53,47,17,42,107,120.7,/z8zZ+YAHIhjYWQMgBHzAh7QoJsFs32G//8=","13,16,183,52,45,14,47,117,120.7,/z8PBtywGAID4IEO3AE4CD7HBxhAA24H/P8=","13,16,184,53,45,15,43,120,120.8,/38QztIQGgADYMAPgAc3AAboiB2Bt+CQ/f8=","13,16,183,52,46,16,44,116,121,/3/YD/gBOAAD7wE8jIE5MA/gERgCQ2cI/P8=","13,16,183,53,44,10,54,113,121.2,/z8TBvIOGJkD8AJezgMxjkbQAlsAG2DA//8=","13,16,185,51,43,12,53,119,121.2,/78BBsAAPKBnZIyMgQE3DBbMCl2Fg+EB/P8=","13,16,185,54,43,12,50,111,121.3,///g38AIG0g7YQAMgAW4DtfhgBh2D+Bh/P8=","13,16,183,53,45,11,51,120,121.6,/z8DBsDGXYpDYAgM4AFwgA7YCFgBK2fl/P8=","13,16,183,54,47,13,46,118,121.7,/78YFtMA+mADYAAsgWWxIJbmEHwDD2AY/P8=","13,16,183,51,42,16,47,121,121.7,//+NhtEA2AELcASOgBlwAC7AHTggA2cG/P8=","13,16,183,54,45,16,42,118,121.9,/z8wPsYHGIAD8HMOiAHwCN7ZABgAA3w4/P8=","13,16,183,55,43,12,49,114,122.1,///DBtgAWCJLZNg+wAc4CnfBYBhAA2gO/f8=","13,16,183,55,48,14,46,107,122.2,/z96RsADeJpPc2AsgGW06QbAAlpMi2Ex//8=","13,16,183,54,48,13,48,115,122.6,/z8CR+5AHAAD6ILdgYM3Akb4GBgAA3yH//8=","13,16,183,55,45,11,52,110,122.7,//9wBsDgOJDn8AAMt+HwgAbcAFjgm30w/P8=","13,16,183,55,47,12,49,113,122.8,/3+eD/A03gADYAHsgAE/AAbAwPsAA3yc//8=","13,16,184,48,45,14,47,113,123.2,//9hhswbeGADbAC8gBf4CgfhILgEF+Bg/P8=","13,16,183,48,46,12,51,110,123.3,/z8AdsBoHwgjcAwe2DswEQb6Zt8AA2Dz/P8=","13,16,187,53,46,13,52,113,123.4,/z+bZ8MAGIE7cEBuyIFxAC7DJJggA+0n/P8=","13,16,183,53,46,18,43,117,123.5,/z9hJsyEnYADcAeOgAEwBkbAAT7DZ2CM//8=","13,16,183,54,47,16,44,120,123.8,/z9gx+wLHCA7ZIENgAEwAl/gGBgAA3hg//8=","13,16,184,49,43,17,46,105,123.9,//8eBsDAewAvbBwM8C8whAbQdLpOF+Cw//8=","13,16,184,55,49,18,40,115,124,//8JBv0PGAADYIA/gAEwCnb5YD8AB+A8/P8=","13,16,183,55,49,14,48,110,124.1,///hvsEQGGADaAS84Ic9oBfAgtsAA3gc//8=","13,16,183,54,45,13,51,117,124.1,/78NN+yA3YELYeAcgAtw4QbEAlgAG2SA/P8=","13,16,183,55,50,11,52,113,124.2,/z8eB+A4eEQDbgAMgs25AAfEh/sGA2B4/P8=","13,16,183,57,46,11,50,114,124.3,///hvsEQXLgbYQAMgAcwGA76DRhAA2we/P8=","13,16,184,57,48,15,46,101,124.4,/z89L+DlPIAXY2LMgIG+0SfDATgA5/gc//8=","13,16,183,54,43,13,54,110,124.5,/z+CX8Cre0QDYJANpgtwLab0wNgBC2CA//8=","13,16,183,54,47,15,51,104,124.6,/z/u18EC3wBDbwpc+BswwAbAiT8Fo2EE//8=","13,16,184,55,47,17,45,108,124.6,///DB/geGADD4NE9oIcwkAfDADgAh/k2//8=","13,16,183,55,47,13,51,111,124.7,/7+Dd/cgGHAjaAwcwAN4YCbAdhkgD2Sc/P8=","13,16,187,56,47,15,46,111,124.7,/z88FsC2GHIDYIHvgIE4EBfjAtwAA/Nn/v8=","13,16,183,55,47,13,52,109,125,/z8Ah+sHGQBD4008oAG3Axb4ENgGC3h4//8=","13,16,186,54,46,13,54,110,125.1,/z/PB8APGHAH6G5cxAM4ABbIDhlkg+CD//8=","13,16,183,55,48,13,51,114,125.3,//9xBs4A2AGjZwAckCMzBIfpAB2Er2ME/P8=","13,16,183,56,47,13,51,110,125.5,/z/wxsAYOOMH/ATMgAE3gE7A2TkgY3DM/v8=","13,16,183,56,45,11,53,119,125.6,/389LsC0nwYDaMCNgRWwAAfgATgAE2Bi/P8=","13,16,186,55,45,12,54,117,125.9,/z+Qd8IIGBhjcAAe2EMyCB7DABgAw+E7//8=","13,16,183,56,47,15,50,104,126,//8cHtBjGwQX5s4ewAk4dbfIAFggm20w/P8=","13,16,184,55,47,17,47,110,126.1,//8xB+bDeAAPZ+DsgAUwYAbINLgGF+By/P8=","13,16,183,56,45,17,46,110,126.1,/z8OzvkBPwbDYMANiCN0xI7BAB4DY2CM//8=","13,16,184,55,46,13,54,111,126.3,/78NNsDgGJwH8ECO2BkwIAbGHbpwB+B4/P8=","13,16,185,56,50,12,53,111,126.5,/z8QBsIX/s4DeAFsgSE/DA7ADRpJA+kh/f8=","13,16,183,56,47,14,51,110,126.5,/z84ZvcEHgBz9sgemDEwAD7AAJ4RM24G/P8=","13,16,183,56,48,15,48,115,126.7,/z/MBtgDGEDDbAAcoON00WbAgNtBC2Bs/P8=","13,16,183,57,47,16,45,118,127.1,//8DBvAAXgcLYAAM2B26AAfAAP/gw2AY/P8=","13,16,183,57,46,17,46,109,127.2,/79BNstmGQC7ZwQsjk04QAfIglkGy2CY/f8=","13,16,183,56,50,15,48,116,127.2,/z/mx8ADGADDZaAe0ANwCA/hIBwQQ3sI//8=","13,16,184,57,48,13,51,115,127.4,/z8BJu7APYAX8AYMhkG4AQfggxhwB+CM//8=","13,16,183,56,48,15,53,103,127.8,/3/Oz/kAGBJzcsBOgIl20w7DAHyjY3cA/P8=","13,16,183,52,49,16,50,108,128,/7/JN/kmGEQLaAsNhwE4Hh/AINptC2AY/P8=","13,16,184,54,47,15,51,114,128.1,/z+YF/CC2JgDcKB8tg8wwAbQwBjRZ+AA/P8=","13,16,184,57,49,16,50,102,128.1,//9hhsBzfwDPbYCMwTc7AMflgBhCR+to/P8=","13,16,183,56,48,10,58,119,128.3,/z8eBsAAOkw3aAQMhMG4AZfAWBgYM2CG//8=","13,16,186,56,47,14,52,118,128.3,/z8wdsAA+AAD5OcOwBcwDgbwABgAH/Az/v8=","13,16,184,57,46,18,45,115,128.5,//8Q3tIIGkDjaAQMgAE+wCfAHDgwB+bc/P8=","13,16,183,57,45,19,45,110,128.5,//9gBswNuJ0HchBOwskwgSfywN4AC2Bw/P8=","13,16,186,57,47,16,48,116,128.6,/z8zZsAAGkADbDh8gEG8CxbAABjIH/kD//8=","13,16,183,55,45,15,54,115,128.7,/z8HBsAAGO7D4QAfiHE3AMbA2l4YG2Aw/P8=","13,16,186,59,49,15,47,113,129,/3+A78ARGGAD6AMMsTFwgI/wEB4GA+7D/f8=","13,16,184,59,46,14,50,112,129,/z8H5vbAGJgfcABugyEwQGbMCDggR/cI/v8=","13,16,185,57,49,14,52,114,129.1,/z8DB+AAHAMrYsFtgAHwiQfxbliAA/Nh/v8=","13,16,183,52,49,17,49,113,129.2,///cn8MDGAB7eGBMgGkw4A/ABbjgM2AA/P8=","13,16,186,56,50,17,49,113,129.4,/z9hJsBxOWDn4QANpMG0ABbABhpow+GD//8=","13,16,184,53,44,14,55,111,129.5,//8DBsADG2JH4MwdiBM4QkftIBwGB+CM//8=","13,16,183,52,51,13,52,114,129.5,/z/wNsByGOCDfQAMjhF4Cm/BYRpAA2wY/P8=","13,16,184,56,50,14,53,120,129.8,/z8GBtZAekCPYRAMkAWyADfggB0TB+Dg/P8=","13,16,183,58,52,19,44,107,129.8,/z9n5sABOSNnZIwMgB0yaN7BAxiEm3WD/v8=","13,16,183,57,49,14,52,119,129.9,/z/Eh/gDeASDYsAOwIFw2A7QABgAY2Ds/f8=","13,16,185,58,46,13,55,113,130.1,//8DBvAAvgB35sBOwSkyRAbYCNgJA+MB//8=","13,16,183,57,48,17,49,117,130.6,/78A1t0KGgADYByc8AMwIWbmAFyAa2Bs/P8=","13,16,183,59,50,14,51,114,130.7,/3/gjtwQGBCD+wE/gAEwEIbzAT7Ad2Eg/P8=","13,16,183,58,44,15,53,114,130.7,//8BBtCcOwIHcNyOmAEwAC7IZZsEA3Dw/v8=","13,16,183,58,52,15,51,113,131,/z8wP+YHGIADcTD8sAEwAMbhO3wQQ24I/P8=","13,16,185,58,53,17,47,116,131.2,/z+AhtZTGgMDbIA9sEGwjhfwBhgAA+B5/P8=","13,16,183,56,47,20,49,110,131.3,/z8PDtwBmh0zYgYOwJEwEsbGAxjAO3hw//8=","13,16,183,59,49,13,54,117,131.7,/388DuDAHIkv4AUMkAH7AT/IABsAA3gM/P8=","13,16,183,55,54,20,44,104,131.8,//8wB+AjeBQPbgB84I89MHbAAhpNu20w/P8=","13,16,183,56,53,16,51,111,131.8,/z8BpsW0HYYP8HE8ggEwGB7JAxkwA2Ce//8=","13,16,183,51,51,19,46,114,131.9,/39wTsAJONsDewAPhkNwAA7wMF4CC2Ad/P8=","13,16,187,58,50,16,50,121,132.2,/7/JB8EC2kADbAEsgCF8HA7AABgcA/AH/v8=","13,16,184,58,50,17,49,119,132.3,/z8HBtgAGQWvcBAuwB0wEGbDBDgAJ+Nk/P8=","13,16,183,59,49,17,49,114,132.3,/z9hJsCxOwYDfBgMgCN+Bg7ACRhzD2g4/P8=","13,16,185,59,47,17,50,113,132.3,/z8mz+SZOBAzYAINuAEwwBf5bhgAD+Bh/P8=","13,16,183,59,50,17,50,110,132.5,/z8YdsNiHsAD+Bt80QF7AA7AcB2gA2YO/P8=","13,16,183,59,51,17,48,117,132.6,/3+Mj8GwGHADYAAM6AfxNJ/gEBgAA3ge/P8=","13,16,183,60,47,17,49,112,132.6,//8ZBvMOGAEDe2EsgA0wAHfsAD0A52Ac//8=","13,16,183,55,51,18,49,115,132.9,/z88BsAyWLDrcgQewDtwAQ7ABJpAk2ky/P8=","13,16,183,59,52,16,51,113,132.9,/z8IBsGvHwQDbByMgAN0x47AARkjY3YM/v8=","13,16,183,59,51,16,52,112,133.2,/z+A5tYQOgAH4AZMwCG4ZhfMJhgU03pC//8=","13,16,183,59,49,17,53,104,133.2,//88HsAwOOB34aCO1YG6A0fCQlpC220A/P8=","13,16,183,60,51,13,54,118,133.3,/z/jZt0gGAwDcAA+iGEzCHb4CB8AA2AM/P8=","13,16,183,60,51,18,47,114,133.5,/z8AB+B3HIIDYACshaUwsA/wBb4GE3A6/v8=","13,16,183,61,53,12,57,107,133.8,/z8GxsJDfsLDYID/gkEw2B7AGxpyA2DG//8=","13,16,183,61,52,17,47,115,133.8,///AB/gC2AkDfTA8gAH+AQbgThyIE2MC/P8=","13,16,183,59,51,15,55,112,134,/z+DB/EgGOYH4AZc8IEwlObWABgiy3UB/v8=","13,16,183,59,53,18,48,120,134.4,/z8mDuQBPIDDYAgM0AE7AA/gibhRA2sG/P8=","13,16,183,60,50,15,54,114,134.5,/z8AhsDbfbgPcEAMmBlw8Q7A4B4QD2AY/P8=","13,16,184,59,50,21,46,114,134.7,/z8ANvciGADPawANgOWwEDbgAD00t+CQ/f8=","13,16,183,59,51,19,48,119,134.8,/z9iRsAAGONjYAAPgANwQmfuAFwAO2Ng//8=","13,16,183,59,51,17,53,114,135.1,/z8OBsALeIMD94LegAMwQIbLQtkBA2Se/P8=","13,16,186,60,52,17,52,110,135.1,/z94HsAAPKA35wQchOE4ABfgLhgEn/gT//8=","13,16,183,58,49,16,55,117,135.3,/z8HBsADHJwLYgcMgAfwwIbQlxgSS3YB/v8=","13,16,183,59,48,20,50,113,135.5,/39gbswNGAATeAsPgQF+AA7AMF/kO2Dg/P8=","13,16,187,60,52,17,55,102,135.7,//8xBuYOXIDD8Yk8kGcyBAbcDtoJg+2H/f8=","13,16,184,58,51,24,45,111,135.9,/3/ODsAAGHTLaAFsoeE0wAbAsL8Ad+DA//8=","13,16,183,59,51,13,59,122,135.9,/z/oJsEEOEAHaCAMjAWwABfhOHkgw20A/P8=","13,16,185,61,51,14,56,115,136,/z8DB+aA2AJbYCsM9AWwEDbyYBgAw+AZ//8=","13,16,183,60,52,15,56,115,136.3,/z+Mh8EBu0ETYsAtgIW7AQfA4NgRO2Bg/P8=","13,16,183,60,54,18,50,117,136.4,/z9AxskIGMDD4Agc8AE+Cl7dCxgAA2Ce/f8=","13,16,184,60,52,23,43,116,136.6,//+oB8Um2AAD4AE+wIE4HAfAGBhAx+04/P8=","13,16,184,60,51,17,54,115,136.8,/z8GBtwBOgCDYDFskEEySabBBbyAB/bM/v8=","13,16,186,56,50,19,51,115,136.9,/z/BJ8MgOkAH4ADP4Tk9IAbAA3iAg/MD/P8=","13,16,185,58,53,18,52,102,137.1,/3/ML8CdGNA/ekAcgBt4QOfuEHhAj+kx/P8=","13,16,187,60,49,21,50,109,137.1,/78Els7QHYID9IAcgEE8uAfwd/gCA/AH/v8=","13,16,184,60,54,18,53,111,137.3,/z84BuA5PLQHZsA8gAfwEIbbADoAB/yM//8=","13,16,183,62,55,18,50,109,137.3,/z8PBvwOWBhj4wk+xOE4AAbBZ/8AA2A4/P8=","13,16,184,61,52,18,55,103,137.8,/39uzsEBG2YDYAeMnIW7AQfsAB0DZ+7M/f8=","13,16,183,61,54,20,47,114,138.1,/z+ZJ8NgfIAD5OAcgAE+0L/DABjge2AA/P8=","13,16,183,60,50,18,54,118,138.1,/z9gFsBiGWyDYQAMgAlwsw/yGBjiA3wY/P8=","13,16,185,62,49,16,56,113,138.4,/79xBs4BOMDjYQFsjgG5ADfAAPtEg+AR//8=","13,16,183,63,53,19,50,107,138.7,/z8MN+AGHJy/YAANty/wwQf4DhiAE3Di/P8=","13,16,183,61,55,16,57,111,138.8,/7+AV/EqGEQPbAgcyTN5AAfHDhgRA24O/P8=","13,16,183,63,54,15,56,111,139.1,/38GDvToGAEP4OENgAN8Ae7CQRtNO2Bg/P8=","13,16,183,61,53,19,51,113,139.2,/78DB+cknBAz4wAcgIMyVpbCBhyQA3Jc/v8=","13,16,185,62,51,19,52,114,139.5,/3/GzsDBGSDLYSMMwAN4AAbEgB2Ez/SB/v8=","13,16,184,63,53,19,52,106,139.7,/7+DB/AweABDcOie3QMwaHbNIhh0B+4M/P8=","13,16,183,63,54,17,53,115,139.8,/z8BJsAAHsijeQcMgsH4Ql/uGBgAe2CA/f8=","13,16,186,63,53,20,50,109,140,/z84B+AOGMWD+BDcght20AbCAByA3/DD/v8=","13,16,184,64,55,20,51,97,140.1,/z8JJv0geCQPdJwOkBfwkt/ywB4DZ+fs/P8=","13,16,184,64,53,19,51,107,140.2,/z/kn8AQGmjPYQA/4DcwAgbzLh4QB+4Y/P8=","13,16,184,64,53,19,52,103,140.3,/z8YXvsLGAMDeAh8hw88hLf2FBggB/Yc/v8=","13,16,186,62,53,16,58,113,140.3,/z8wPsCAuNtH4AAcuEE0GlbwGlgAg+WD/P8=","13,16,183,63,51,19,52,114,140.5,/z8H5sABPsDTeSMMgANw4w7ECBphY2CA//8=","13,16,183,64,49,20,50,113,140.8,/z8OB+BYeDkDYAMMikW3AJbBAD7Ah3tw/P8=","13,16,183,62,55,23,48,109,141.2,/z8PBvw7eAADawANsAtwBw7sAJy222IY/P8=","13,16,183,51,55,20,51,111,141.3,//8NPsjAHYNPYwBsgAE8uHfwAhhAA24H/P8=","13,16,184,62,55,19,56,106,141.5,/z8JJ+0kvKAH5g4MsAc0HAb4GThzZ+DA/P8=","13,16,183,64,57,21,50,102,141.7,///DB/pA2A0jeGAf7ANwdIfiGljYG2IY/P8=","13,16,183,63,56,18,55,112,142,/z+AR8eLfIADcEMuiIE9hOfAgTsQ42AA//8=","13,16,186,64,54,22,49,107,142.3,/z+Gx/AAHgAH5Jpewws7IAbAKNg1g/bD/v8=","13,16,184,64,54,21,51,106,142.3,/z97BsAOWPBDYAtsswE0CHb7CD8AB/gc//8=","13,16,185,66,53,17,54,111,142.7,/384DuB5PIBjYSCPhhcw2DbYABsCY+Bh/P8=","13,16,183,64,58,19,51,118,142.9,/z8GFtAOGmBD4Bk88AEwAEbQbhoEA3we/P8=","13,16,183,63,53,27,43,110,142.9,/79DBupm3aAD8CN8hAGwoHfEAJpwE2Di/P8=","13,16,185,64,56,21,51,108,143,/38Yb+CAXJDLYgMNtOWwgDbQYHsMD+AB//8=","13,16,184,66,52,20,50,113,143.3,/z+Bp/NAGIBzcOgO0AHwHB7CALyBN+JA/P8=","13,16,184,64,54,21,51,114,143.5,/z8cBtC3GwIPZgDsnJE4AGfABBjAB/gM//8=","13,16,183,63,56,22,52,110,143.9,//9Q3soTHYAD4MBdoCswDSbAQBmpu3WA/P8=","13,16,184,66,54,19,53,110,144.1,/7+Bh8GQODB34AIO3AkyBwbsBJwEt+2A/f8=","13,16,186,64,58,22,51,107,144.2,/3+Q78JFGIAT9locgAN6bkfAABhwH+Db/P8=","13,16,183,63,56,17,61,110,144.3,/38ODvwcGAIP+AWMkAGyHTbowP2AA2SG/P8=","13,16,183,65,54,21,53,106,144.5,//9g3sCIG3A7YIBv8SUwhh7cEDhjB2g4/P8=","13,16,185,65,55,23,48,114,144.9,/z9Ml+kC3AADbBHsogH1oQbAABjow+EB//8=","13,16,186,65,56,20,53,114,145.1,/z8Dbs5BOIADcIMOmBtwcM/gCBgIg+0D/P8=","13,16,183,64,54,26,45,117,145.4,/z/HB/gAGHA/aADsglE2wA7ACThDA24A/P8=","13,16,187,65,58,24,47,113,145.8,/79xhu4THJYLYgMMgF8wCIbBBxgIA/EH/v8=","13,16,184,65,57,21,55,104,146,//+YX/ALGHCPaBh80AE6Q2bAwDk4Z+DM/P8=","13,16,185,66,57,23,50,110,146.9,/z9IbukhPIBnYAws7IWxAQbAAHgIz/2B//8=","13,16,183,65,56,22,54,109,146.9,/z8H5tyBuALTZgIOwAWwEDb7AH8Ag2k2/f8=","13,16,186,66,56,20,55,112,147,//8gxsQS3gADfBDMjhF8gA/CQBpKQ+0L/P8=","13,16,183,66,56,16,63,108,147.2,/z/TB/pA+ACD4QEP4GkxIW7gIR0tM2DA//8=","13,16,183,65,60,19,58,110,147.3,///Ax/kgGDE7dCAOhgf0gAbGAPyAA3fg/P8=","13,16,183,67,57,21,54,109,148.2,//+YH/BwGAgD/AN8wAE7QB7AAx/gM2B2/P8=","13,16,183,67,59,22,50,117,148.3,/z85JsCAGHAPYLgP8QNwAAbwMl4GA2B4/P8=","13,16,183,67,56,23,50,116,148.6,/z+MB8AOWBgD+2AcgAG8ADbiwP2AA2S4/P8=","13,16,184,67,57,25,48,110,148.7,/z8yT+CJOHADYABsm22xAQfgwD2id+CA/f8=","13,16,184,62,58,22,53,111,149,/z9MBsgA2AGj9YEOwaW7FhbIKBsFp+SE/P8=","13,16,185,67,56,20,58,108,149.2,/z/GxsJBPIpHcQgOgQExuGfwYBgID/yZ//8=","13,16,183,66,56,20,57,120,149.4,/z8MBtgeGgADYnA8gAcwHAbiAxwcE2hi/f8=","13,16,186,68,57,24,50,108,149.6,/79DdsgAGABzbg4NiBk7Ag/oaZltA+Dj/P8=","13,16,183,67,55,22,56,110,150.1,/z88HuDTHQMDYAAchyM8gefwgNgxO2Dg/P8=","13,16,183,65,58,26,50,120,150.6,/3+CT8EgGIYLcAEM4KEwFM7CARyYA3ID/v8=","13,16,184,69,57,20,56,113,150.9,/z8cB+ANOBhXYQoPgwGwgBbYJhjMB/gM//8=","13,16,185,68,61,21,56,112,151.6,/z8GBtwA+gCDYLctsPHwAAfk6NjBA+JB/P8=","13,16,183,70,58,21,56,103,151.6,//8yR+BgGCwfbDgM1Bt6W27LARgAA27O/f8=","13,16,183,67,59,22,59,105,152,/z87BscHHgBzYMIc2mN4AAb7QF8A22E4//8=","13,16,187,68,59,21,57,115,152.2,/785N+AAPBYHbgwMkAEyTA7JARy4A+QH/P8=","13,16,183,68,58,24,52,118,152.5,/z+Gz/ZBOAATYAMMgsH4AAfgRpwOA2AO/P8=","13,16,183,68,60,21,58,112,152.6,/z95JsB0mMIH4aSdpBEwAAbG0LyCV2CI/f8=","13,16,183,69,61,24,52,111,153,/z+wdtYIGlAPYmDuwBEzIB7QA3sDA2AO//8=","13,16,184,68,59,29,45,116,153.2,/z8AhtwdOgBDcApOwAE4CMbJABmFt/bQ/P8=","13,16,183,69,65,21,56,112,153.4,/z+QB8IPGHADaAeMhgF+zK/AhZtBA2Bm/P8=","13,16,183,68,59,26,52,111,153.7,/39g7sAQGMDP4Qk8gAE8gIfFtxywG2CY/f8="]];
+      function generateZeroTrapLevel(levelNum, diffIdx) {
+        const row = BAKED[diffIdx][levelNum - 1];
+        if (!row) return liveLevel(levelNum, diffIdx); // endless levels after 300
+        const f = row.split(','), [W, H, start, par, turns, back, stops, totalFloors, score] = f.slice(0, 9).map(Number);
+        const bits = atob(f[9]);
+        const grid = Array.from({ length: H }, (_, r) => Uint8Array.from({ length: W }, (_, c) => (bits.charCodeAt((r * W + c) >> 3) >> ((r * W + c) & 7)) & 1));
+        const paintColor = (levelNum === 1 && diffIdx === 2) ? '#ff6b5a' : PAINT_PALETTE[(levelNum + diffIdx * 3 - 1) % PAINT_PALETTE.length];
+        return { grid, H, W, startR: (start / W) | 0, startC: start % W, par, turns, back, stops, totalFloors, score, paintColor };
+      }
+
+      function liveLevel(levelNum, diffIdx) {
+        const { w, h, score } = targetFor(levelNum, diffIdx), { minStops } = DIFFS[diffIdx];
+        const rng = mulberry32(mixSeed(levelNum, diffIdx));
+        const best = search(rng, w, h, minStops, score, 6000, diffIdx) || fallbackLevel(w, h, minStops, diffIdx);
+        const paintColor = (levelNum === 1 && diffIdx === 2)
+          ? '#ff6b5a'
+          : PAINT_PALETTE[(levelNum + diffIdx * 3 - 1) % PAINT_PALETTE.length];
+        return { ...best, paintColor };
+      }
+
+      // Live optimal shortest-BFS move finder (Hint & AI both use this!)
+      function findBestNextDir(grid, H, W, startR, startC, paintedMat) {
+        const vis = new Uint8Array(H * W);
+        vis[startR * W + startC] = 1;
+        const q = [{ r: startR, c: startC, firstDir: null }];
+
+        for (let qi = 0; qi < q.length; qi++) {
+          const node = q[qi];
+          for (let d = 0; d < 4; d++) {
+            const { dr, dc } = DIRS[d];
+            const res = slideSim(grid, H, W, node.r, node.c, dr, dc);
+            if (res.steps === 0) continue;
+
+            let hitsUnpainted = false;
+            for (let s = 1; s <= res.steps; s++) {
+              if (paintedMat[node.r + dr * s][node.c + dc * s] === 0) {
+                hitsUnpainted = true;
+                break;
+              }
+            }
+            const choice = node.firstDir || DIRS[d];
+            if (hitsUnpainted) return choice;
+
+            const nk = res.nr * W + res.nc;
+            if (!vis[nk]) {
+              vis[nk] = 1;
+              q.push({ r: res.nr, c: res.nc, firstDir: choice });
+            }
+          }
+        }
+        return null;
+      }
+
+      // ============================================================
+      // MASCOT SVGs
+      // ============================================================
+      function mascotSVG(diffId) {
+        if (diffId === 'easy') {
+          return `<svg width="76" height="76" viewBox="0 0 80 80">
+            <circle cx="22" cy="18" r="11" fill="#18181b"/><circle cx="58" cy="18" r="11" fill="#18181b"/>
+            <circle cx="40" cy="44" r="30" fill="#18181b"/><circle cx="40" cy="44" r="22" fill="#f2a900"/>
+            <circle cx="31" cy="39" r="5" fill="#18181b"/><circle cx="49" cy="39" r="5" fill="#18181b"/>
+            <circle cx="32.5" cy="37.5" r="1.8" fill="#fff"/><circle cx="50.5" cy="37.5" r="1.8" fill="#fff"/>
+            <path d="M30 50 Q40 59 50 50" fill="none" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (diffId === 'medium') {
+          return `<svg width="76" height="76" viewBox="0 0 80 80">
+            <circle cx="21" cy="18" r="11" fill="#18181b"/><circle cx="59" cy="18" r="11" fill="#18181b"/>
+            <circle cx="40" cy="44" r="30" fill="#18181b"/><circle cx="40" cy="44" r="22" fill="#ff6b5a"/>
+            <circle cx="31" cy="40" r="5.5" fill="#fff"/><circle cx="49" cy="40" r="5.5" fill="#fff"/>
+            <circle cx="31" cy="40" r="2.8" fill="#18181b"/><circle cx="49" cy="40" r="2.8" fill="#18181b"/>
+            <line x1="25" y1="32" x2="36" y2="34" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="55" y1="32" x2="44" y2="34" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="33" y1="53" x2="47" y2="53" stroke="#18181b" stroke-width="4" stroke-linecap="round"/>
+          </svg>`;
+        }
+        return `<svg width="76" height="76" viewBox="0 0 80 80">
+          <ellipse cx="20" cy="18" rx="9" ry="13" transform="rotate(-18 20 18)" fill="#111118"/>
+          <ellipse cx="60" cy="18" rx="9" ry="13" transform="rotate(18 60 18)" fill="#111118"/>
+          <circle cx="40" cy="45" r="30" fill="#111118"/><circle cx="40" cy="45" r="22" fill="#9a4a8a"/>
+          <path d="M25 36 L36 42 Q31 48 25 42 Z" fill="#fff"/>
+          <path d="M55 36 L44 42 Q49 48 55 42 Z" fill="#fff"/>
+          <circle cx="31" cy="41" r="2.4" fill="#111118"/><circle cx="49" cy="41" r="2.4" fill="#111118"/>
+          <path d="M31 55 Q40 48 49 55" fill="none" stroke="#111118" stroke-width="5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      // ============================================================
+      // ELEMENTS & STATE
+      // ============================================================
+      const homeScreen = document.getElementById('homeScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const bannerCanvas = document.getElementById('bannerCanvas');
+      const bannerCtx = bannerCanvas.getContext('2d');
+      const gameCanvas = document.getElementById('gameCanvas');
+      const ctx = gameCanvas.getContext('2d', { alpha: false });
+
+      // Levels are prepared ahead in a background worker, built from this file's own generator code
+      const levelCache = new Map(), pending = new Set();
+      let worker = null;
+      try {
+        const src = document.currentScript.textContent;
+        const cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
+        const code = cut('      const DIFFS', '      const PRAISE_WORDS') +
+          cut('      const DIRS', '      // ============================================================\n      // AUDIO') +
+          cut('      function mulberry32', '      // ============================================================\n      // MASCOT') +
+          'onmessage = ({ data }) => postMessage({ key: data.key, level: generateZeroTrapLevel(data.num, data.diff) });';
+        worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+        worker.onmessage = ({ data }) => { pending.delete(data.key); levelCache.set(data.key, data.level); };
+        worker.onerror = () => { worker = null; };
+      } catch (e) { worker = null; }
+      function prefetch(diff, num) {
+        const key = `${diff}:${num}`;
+        if (!worker || levelCache.has(key) || pending.has(key)) return;
+        pending.add(key);
+        worker.postMessage({ key, diff, num });
+      }
+      // Falls back to generating on the spot if the worker hasn't delivered
+      function getLevel(diff, num) {
+        const key = `${diff}:${num}`;
+        if (!levelCache.has(key)) levelCache.set(key, generateZeroTrapLevel(num, diff));
+        return levelCache.get(key);
+      }
+      const stageWrap = document.getElementById('stageWrap');
+
+      const mascotWrap = document.getElementById('mascotWrap');
+      const homeDiffTitle = document.getElementById('homeDiffTitle');
+      const diffTrack = document.getElementById('diffTrack');
+      const diffFill = document.getElementById('diffFill');
+      const diffThumb = document.getElementById('diffThumb');
+      const diffThumbDot = document.getElementById('diffThumbDot');
+      const diffLabelBtns = document.querySelectorAll('.diff-label-btn');
+      const playBtn = document.getElementById('playBtn');
+      const playLevelSub = document.getElementById('playLevelSub');
+      const clearedBadge = document.getElementById('clearedBadge');
+
+      const backHomeBtn = document.getElementById('backHomeBtn');
+      const gameDiffPill = document.getElementById('gameDiffPill');
+      const gameLevelHeading = document.getElementById('gameLevelHeading');
+      const progressBar = document.getElementById('progressBar');
+      const pctStatus = document.getElementById('pctStatus');
+      const movesStatus = document.getElementById('movesStatus');
+      const hintStatus = document.getElementById('hintStatus');
+      const aiBtn = document.getElementById('aiBtn');
+      const undoBtn = document.getElementById('undoBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const hintBtn = document.getElementById('hintBtn');
+      const praiseToast = document.getElementById('praiseToast');
+      const praiseWord = document.getElementById('praiseWord');
+      const praiseSub = document.getElementById('praiseSub');
+
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsModal = document.getElementById('settingsModal');
+      const sndToggle = document.getElementById('sndToggle');
+      const speedToggle = document.getElementById('speedToggle');
+      const skipLevelBtn = document.getElementById('skipLevelBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const helpBtn = document.getElementById('helpBtn');
+      const helpModal = document.getElementById('helpModal');
+      const closeHelpBtn = document.getElementById('closeHelpBtn');
+      const homeStatsBtn = document.getElementById('homeStatsBtn');
+      const statsModal = document.getElementById('statsModal');
+      const statsBody = document.getElementById('statsBody');
+      const resetProgressBtn = document.getElementById('resetProgressBtn');
+      const closeStatsBtn = document.getElementById('closeStatsBtn');
+
+      const audio = new MazeAudio();
+      let mascotPopTimer = null;
+
+      let state = { diffIdx: 2, levels: [1, 1, 1], cleared: 0, fastRoll: true, sound: true };
+      try {
+        const saved = JSON.parse(localStorage.getItem('maze_paint_3d_v3') || 'null');
+        if (saved && Array.isArray(saved.levels)) state = { ...state, ...saved };
+      } catch (_) {}
+      const int = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number(v)) || lo));
+      state.diffIdx = int(state.diffIdx, 0, 2);
+      state.levels = [0, 1, 2].map((i) => int(state.levels[i], 1, 1e6));
+      state.cleared = int(state.cleared, 0, 1e9);
+      state.sound = state.sound !== false;
+      state.fastRoll = state.fastRoll !== false;
+      audio.enabled = state.sound;
+      function saveState() {
+        try { localStorage.setItem('maze_paint_3d_v3', JSON.stringify(state)); } catch (_) {}
+      }
+
+      let currentLevel = null;
+      let painted = [];
+      let popAnim = [];
+      let paintedCount = 0;
+      let ballR = 0, ballC = 0, drawR = 0, drawC = 0;
+      let moving = false;
+      let moveFrom = { r: 0, c: 0 }, moveTo = { r: 0, c: 0 }, moveDir = { dr: 0, dc: 0 };
+      let moveTiles = 0, moveProg = 0;
+      let queuedDir = null, lastPaintKey = '';
+      let streak = 0, moves = 0, history = [];
+      let won = false, autoNextTimer = null;
+      let aiActive = false, aiCooldown = 0;
+      let hintDir = null, hintTimer = 0;
+
+      let squashX = 1, squashY = 1, shake = 0, springX = 0, springY = 0;
+      let particles = [], trail = [];
+      let cellSize = 40, extrude = 10, offsetX = 0, offsetY = 0;
+      let canvasW = 480, canvasH = 480;
+      let lastTs = 0, elapsed = 0, swipeStart = null, rafId = 0, onHome = true, praiseIdx = 0;
+
+      // ============================================================
+      // HOME MENU UI
+      // ============================================================
+      function updateHomeUI() {
+        const diff = DIFFS[state.diffIdx];
+        homeDiffTitle.textContent = diff.label;
+        homeDiffTitle.style.color = diff.color;
+        diffFill.style.width = diff.fillPct;
+        diffFill.style.backgroundColor = diff.color;
+        diffThumb.style.left = diff.thumbLeft;
+        diffThumbDot.style.backgroundColor = diff.color;
+        diffTrack.setAttribute('aria-valuenow', String(state.diffIdx));
+        playBtn.style.backgroundColor = diff.color;
+        playBtn.style.boxShadow = `0 6px 0 rgba(0,0,0,0.24), 0 16px 24px ${diff.color}40`;
+        playLevelSub.textContent = `Level ${state.levels[state.diffIdx]}`;
+        clearedBadge.textContent = state.cleared > 0 ? `${state.cleared}` : '★';
+        mascotWrap.innerHTML = mascotSVG(diff.id);
+        [0, 1, 2].forEach((i) => prefetch(i, state.levels[i]));
+        mascotWrap.classList.remove('pop');
+        void mascotWrap.offsetWidth;
+        mascotWrap.classList.add('pop');
+        clearTimeout(mascotPopTimer);
+        mascotPopTimer = setTimeout(() => mascotWrap.classList.remove('pop'), 260);
+        diffLabelBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.diff) === state.diffIdx));
+      }
+
+      function setDifficulty(idx) {
+        state.diffIdx = Math.max(0, Math.min(2, idx));
+        saveState();
+        updateHomeUI();
+      }
+      diffLabelBtns.forEach((b) => b.addEventListener('click', () => { audio.unlock(); setDifficulty(Number(b.dataset.diff)); }));
+
+      let draggingSlider = false;
+      function pickSlider(ev) {
+        const rect = diffTrack.getBoundingClientRect();
+        const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+        const r = Math.max(0, Math.min(1, x / rect.width));
+        const idx = r < 0.33 ? 0 : r < 0.67 ? 1 : 2;
+        if (idx !== state.diffIdx) setDifficulty(idx);
+      }
+      diffTrack.addEventListener('pointerdown', (ev) => { audio.unlock(); draggingSlider = true; pickSlider(ev); });
+      window.addEventListener('pointermove', (ev) => { if (draggingSlider) pickSlider(ev); });
+      window.addEventListener('pointerup', () => { draggingSlider = false; });
+
+      function drawBannerBg() {
+        const w = bannerCanvas.clientWidth || 400;
+        const h = bannerCanvas.clientHeight || 220;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (bannerCanvas.width !== Math.round(w * dpr) || bannerCanvas.height !== Math.round(h * dpr)) {
+          bannerCanvas.width = Math.round(w * dpr);
+          bannerCanvas.height = Math.round(h * dpr);
+          bannerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        bannerCtx.clearRect(0, 0, w, h);
+        const sz = 52;
+        for (let r = 0; r < Math.ceil(h / sz); r++) {
+          for (let c = 0; c < Math.ceil(w / sz); c++) {
+            bannerCtx.fillStyle = (r + c) % 3 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
+            bannerCtx.fillRect(c * sz + 2, r * sz + 2, sz - 4, sz - 4);
+          }
+        }
+        const bx = w * 0.14 + ((calm.matches ? 0.6 : elapsed * 0.28) % 1) * (w * 0.72);
+        const by = h * 0.72 + Math.sin(elapsed * 2.1) * 5;
+        const grad = bannerCtx.createLinearGradient(bx - 120, by, bx, by);
+        grad.addColorStop(0, 'rgba(255,160,120,0)');
+        grad.addColorStop(1, 'rgba(255,190,150,0.52)');
+        bannerCtx.fillStyle = grad;
+        bannerCtx.beginPath();
+        bannerCtx.moveTo(bx - 120, by - 4);
+        bannerCtx.lineTo(bx, by - 20);
+        bannerCtx.lineTo(bx, by + 20);
+        bannerCtx.lineTo(bx - 120, by + 4);
+        bannerCtx.closePath();
+        bannerCtx.fill();
+
+        const bg = bannerCtx.createRadialGradient(bx - 6, by - 6, 2, bx, by, 20);
+        bg.addColorStop(0, '#fff');
+        bg.addColorStop(1, '#fda4af');
+        bannerCtx.fillStyle = bg;
+        bannerCtx.beginPath();
+        bannerCtx.arc(bx, by, 20, 0, Math.PI * 2);
+        bannerCtx.fill();
+      }
+
+      // ============================================================
+      // CRISP PIXEL-EXACT LEVEL LAYOUT (ZERO BLUR!)
+      // ============================================================
+      function startLevel(withTransition = false) {
+        if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+        onHome = false;
+        homeScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        praiseToast.classList.remove('visible');
+
+        const build = () => {
+          const diff = DIFFS[state.diffIdx];
+          const lvlNum = state.levels[state.diffIdx];
+          currentLevel = getLevel(state.diffIdx, lvlNum);
+          prefetch(state.diffIdx, lvlNum + 1);
+
+          const { H, W, startR, startC } = currentLevel;
+          painted = Array.from({ length: H }, () => new Uint8Array(W));
+          popAnim = Array.from({ length: H }, () => new Float32Array(W));
+          painted[startR][startC] = 1;
+          popAnim[startR][startC] = 1;
+          paintedCount = 1;
+
+          ballR = startR; ballC = startC;
+          drawR = startR; drawC = startC;
+          moving = false; queuedDir = null; won = false;
+          moves = 0; streak = 0; history = [];
+          particles = []; trail = [];
+          hintDir = null; hintTimer = 0;
+          aiCooldown = 0.16;
+          squashX = 1; squashY = 1; shake = 0; springX = 0; springY = 0;
+
+          gameDiffPill.textContent = diff.label;
+          gameDiffPill.style.backgroundColor = diff.color;
+          gameLevelHeading.textContent = `Level ${lvlNum}`;
+          progressBar.style.backgroundColor = currentLevel.paintColor;
+          const pips = Math.max(1, Math.min(5, 1 + Math.floor(5 * (currentLevel.score - diff.lo) / (diff.hi - diff.lo))));
+          document.getElementById('parMeter').textContent = `Par ${currentLevel.par}  ${'●'.repeat(pips)}${'○'.repeat(5 - pips)}`;
+
+          layoutGameCanvas();
+          updateGameHud();
+          gameCanvas.classList.remove('transitioning');
+        };
+
+        if (withTransition) {
+          gameCanvas.classList.add('transitioning');
+          setTimeout(build, 200);
+        } else {
+          build();
+        }
+      }
+
+      function layoutGameCanvas() {
+        if (!currentLevel) return;
+        const rect = stageWrap.getBoundingClientRect();
+        const availW = Math.max(240, Math.floor(rect.width - 28));
+        const availH = Math.max(240, Math.floor(rect.height - 24));
+
+        const { W, H } = currentLevel;
+        const rawCell = Math.min(Math.floor(availW / W), Math.floor(availH / (H + 0.35)), 56);
+        cellSize = Math.max(22, rawCell);
+        extrude = Math.max(7, Math.round(cellSize * 0.24));
+
+        const pad = 8;
+        canvasW = W * cellSize + pad * 2;
+        canvasH = H * cellSize + extrude + pad * 2;
+        const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+
+        // Exact integer backing store matching exact CSS pixels -> ZERO scaling blur!
+        gameCanvas.style.width = `${canvasW}px`;
+        gameCanvas.style.height = `${canvasH}px`;
+        gameCanvas.width = Math.round(canvasW * dpr);
+        gameCanvas.height = Math.round(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        offsetX = pad;
+        offsetY = pad;
+        buildLayers();
+      }
+
+      function updateGameHud() {
+        if (!currentLevel) return;
+        const pct = Math.round((paintedCount / currentLevel.totalFloors) * 100);
+        pctStatus.textContent = `${pct}% Painted`;
+        movesStatus.textContent = `${moves} ${moves === 1 ? 'Move' : 'Moves'}`;
+        progressBar.style.width = `${pct}%`;
+        document.getElementById('progressText').textContent = `${pct}%`;
+        hintStatus.textContent = aiActive ? 'AI Auto-Solving' : 'Verified Zero-Trap';
+      }
+
+      // ============================================================
+      // MOVEMENT, PAINTING & AUTO-ADVANCE
+      // ============================================================
+      function cellCenter(r, c) {
+        return {
+          x: offsetX + c * cellSize + cellSize / 2,
+          y: offsetY + r * cellSize + cellSize / 2,
+        };
+      }
+
+      function spawnSplash(x, y, color, count = 4, spd = 85) {
+        if (calm.matches) return;
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = (0.35 + Math.random() * 0.85) * spd;
+          particles.push({
+            x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+            r: 2 + Math.random() * 2.6, color,
+            life: 0.28 + Math.random() * 0.2, maxLife: 0.48,
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        if (calm.matches) return;
+        const cols = [currentLevel.paintColor, '#ff6b5a', '#f2a900', '#6d3163', '#f0609a', '#fff3d6'];
+        for (let i = 0; i < 68; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 110 + Math.random() * 240;
+          particles.push({
+            x: canvasW / 2, y: canvasH / 2,
+            vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80,
+            r: 3 + Math.random() * 4, color: cols[i % cols.length],
+            life: 0.9 + Math.random() * 0.5, maxLife: 1.4,
+          });
+        }
+      }
+
+      function tryMove(dr, dc, fromAI = false) {
+        if (!fromAI) audio.unlock();
+        if (onHome || won || !currentLevel) return;
+        if (moving) { if (!fromAI) queuedDir = { dr, dc }; return; }
+
+        const res = slideSim(currentLevel.grid, currentLevel.H, currentLevel.W, ballR, ballC, dr, dc);
+        if (res.steps === 0) {
+          squashX = dc !== 0 ? 0.82 : 1.15;
+          squashY = dr !== 0 ? 0.82 : 1.15;
+          shake = 0.16;
+          audio.bump();
+          return;
+        }
+
+        history.push({
+          r: ballR, c: ballC, moves, paintedCount, streak,
+          painted: painted.map((row) => new Uint8Array(row)),
+        });
+        if (history.length > 50) history.shift();
+
+        moves++;
+        hintDir = null; hintTimer = 0;
+        moveFrom = { r: ballR, c: ballC };
+        moveTo = { r: res.nr, c: res.nc };
+        moveDir = { dr, dc };
+        moveTiles = res.steps;
+        moveProg = 0;
+        moving = true;
+        lastPaintKey = `${ballR},${ballC}`;
+        updateGameHud();
+      }
+
+      function paintTile(r, c) {
+        if (painted[r][c] === 0) {
+          painted[r][c] = 1;
+          popAnim[r][c] = 0.05;
+          paintedCount++;
+          streak++;
+          audio.paint(streak);
+          const pt = cellCenter(r, c);
+          spawnSplash(pt.x, pt.y, currentLevel.paintColor, 4, 80);
+          updateGameHud();
+        }
+      }
+
+      function undoMove() {
+        audio.unlock();
+        if (onHome || won || moving || history.length === 0) return;
+        const prev = history.pop();
+        ballR = prev.r; ballC = prev.c; drawR = ballR; drawC = ballC;
+        moves = prev.moves; streak = prev.streak; paintedCount = prev.paintedCount; painted = prev.painted;
+        for (let r = 0; r < currentLevel.H; r++) {
+          for (let c = 0; c < currentLevel.W; c++) popAnim[r][c] = painted[r][c] ? 1 : 0;
+        }
+        hintDir = null;
+        updateGameHud();
+      }
+
+      function resetCurrentLevel() {
+        audio.unlock();
+        if (!currentLevel) return;
+        if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+        const { H, W, startR, startC } = currentLevel;
+        painted = Array.from({ length: H }, () => new Uint8Array(W));
+        popAnim = Array.from({ length: H }, () => new Float32Array(W));
+        painted[startR][startC] = 1; popAnim[startR][startC] = 1; paintedCount = 1;
+        ballR = startR; ballC = startC; drawR = startR; drawC = startC;
+        moving = false; queuedDir = null; won = false; moves = 0; streak = 0;
+        history = []; hintDir = null; hintTimer = 0; particles = []; trail = [];
+        squashX = 1; squashY = 1; shake = 0; springX = 0; springY = 0; aiCooldown = 0.16;
+        praiseToast.classList.remove('visible');
+        updateGameHud();
+      }
+
+      function checkWin() {
+        if (paintedCount >= currentLevel.totalFloors && !won) {
+          won = true;
+          audio.win();
+          spawnConfetti();
+
+          praiseWord.textContent = PRAISE_WORDS[praiseIdx % PRAISE_WORDS.length];
+          praiseIdx++;
+          praiseSub.textContent = `Level ${state.levels[state.diffIdx] + 1} next…`;
+          praiseToast.classList.add('visible');
+
+          autoNextTimer = setTimeout(() => {
+            autoNextTimer = null;
+            state.cleared++;
+            state.levels[state.diffIdx]++;
+            saveState();
+            if (!onHome) startLevel(true);
+          }, 1250);
+        }
+      }
+
+      // ============================================================
+      // UPDATE & RAZOR-SHARP 3D VECTOR RENDER
+      // ============================================================
+      function update(dt) {
+        elapsed += dt;
+        if (onHome) { drawBannerBg(); return; }
+
+        if (shake > 0) shake = Math.max(0, shake - dt * 5);
+        if (hintTimer > 0) {
+          hintTimer = Math.max(0, hintTimer - dt);
+          if (hintTimer === 0) hintDir = null;
+        }
+        springX = (springX + (1 - squashX) * 420 * dt) * Math.exp(-16 * dt);
+        springY = (springY + (1 - squashY) * 420 * dt) * Math.exp(-16 * dt);
+        squashX += springX * dt;
+        squashY += springY * dt;
+        if (Math.abs(1 - squashX) < 0.003 && Math.abs(springX) < 0.05) { squashX = 1; springX = 0; }
+        if (Math.abs(1 - squashY) < 0.003 && Math.abs(springY) < 0.05) { squashY = 1; springY = 0; }
+
+        if (moving) {
+          const tilesPerSec = state.fastRoll ? 22 : 14;
+          moveProg += (dt * tilesPerSec) / Math.max(1, moveTiles);
+          const rawT = Math.min(1, moveProg);
+          const eased = 1 - Math.pow(1 - rawT, 3);
+
+          drawR = moveFrom.r + (moveTo.r - moveFrom.r) * eased;
+          drawC = moveFrom.c + (moveTo.c - moveFrom.c) * eased;
+
+          const pt = cellCenter(drawR, drawC);
+          trail.push({ x: pt.x, y: pt.y, life: 0.14 });
+          if (trail.length > 20) trail.shift();
+
+          squashX = moveDir.dc !== 0 ? 1.18 : 0.87;
+          squashY = moveDir.dr !== 0 ? 1.18 : 0.87;
+
+          const curR = Math.round(drawR), curC = Math.round(drawC);
+          const key = `${curR},${curC}`;
+          if (key !== lastPaintKey) {
+            const steps = Math.max(Math.abs(curR - moveFrom.r), Math.abs(curC - moveFrom.c));
+            for (let s = 0; s <= steps; s++) {
+              const rr = moveFrom.r + moveDir.dr * s;
+              const cc = moveFrom.c + moveDir.dc * s;
+              if (rr >= 0 && rr < currentLevel.H && cc >= 0 && cc < currentLevel.W && currentLevel.grid[rr][cc] === 0) {
+                paintTile(rr, cc);
+              }
+            }
+            lastPaintKey = key;
+          }
+
+          if (rawT >= 1) {
+            moving = false;
+            ballR = moveTo.r; ballC = moveTo.c; drawR = ballR; drawC = ballC;
+            paintTile(ballR, ballC);
+            streak = 0;
+            squashX = moveDir.dc !== 0 ? 0.78 : 1.22;
+            squashY = moveDir.dr !== 0 ? 0.78 : 1.22;
+            shake = Math.min(0.4, shake + 0.15);
+            audio.bump();
+            checkWin();
+            if (!won && queuedDir) {
+              const nxt = queuedDir; queuedDir = null;
+              tryMove(nxt.dr, nxt.dc);
+            }
+          }
+        } else if (aiActive && !won && currentLevel) {
+          aiCooldown -= dt;
+          if (aiCooldown <= 0) {
+            aiCooldown = 0.08;
+            const nextDir = findBestNextDir(currentLevel.grid, currentLevel.H, currentLevel.W, ballR, ballC, painted);
+            if (nextDir) tryMove(nextDir.dr, nextDir.dc, true);
+            else { aiActive = false; aiBtn.classList.remove('active'); updateGameHud(); }
+          }
+        }
+
+        for (let r = 0; r < currentLevel.H; r++) {
+          for (let c = 0; c < currentLevel.W; c++) {
+            if (painted[r][c] && popAnim[r][c] < 1) {
+              popAnim[r][c] = Math.min(1, popAnim[r][c] + dt * 10);
+            }
+          }
+        }
+
+        for (let i = trail.length - 1; i >= 0; i--) {
+          trail[i].life -= dt;
+          if (trail[i].life <= 0) trail.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          const drag = Math.exp(-3 * dt);
+          p.vx *= drag; p.vy = p.vy * drag + 420 * dt;
+          p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      // Static art is pre-rendered once per layout, so each frame is mostly image copies
+      let floorLayer, wallLayer, tileSprite, ballSprite, glowSprite;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function makeLayer(w, h) {
+        const dpr = gameCanvas.width / canvasW;
+        const el = document.createElement('canvas');
+        el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+        const g = el.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return [el, g];
+      }
+      function box(g, x, y, w, h, radii, fill) {
+        g.fillStyle = fill; g.beginPath();
+        if (g.roundRect) g.roundRect(x, y, w, h, radii); else g.rect(x, y, w, h);
+        g.fill();
+      }
+      function shade(g, x0, y0, x1, y1, ...stops) {
+        const gr = g.createLinearGradient(x0, y0, x1, y1);
+        stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c));
+        return gr;
+      }
+      function orb(g, x, y, r0, r1, ...stops) {
+        const gr = g.createRadialGradient(x, y, r0, 0, 0, r1);
+        stops.forEach(([at, c]) => gr.addColorStop(at, c));
+        return gr;
+      }
+
+      function buildLayers() {
+        const { grid, H, W, paintColor } = currentLevel;
+        const s = cellSize, bw = W * s, bh = H * s;
+        const wall = (r, c) => r < 0 || c < 0 || r >= H || c >= W || grid[r][c] === 1;
+        let g;
+        [floorLayer, g] = makeLayer(canvasW, canvasH);
+        g.fillStyle = '#f3dfba'; g.fillRect(0, 0, canvasW, canvasH);
+        g.fillStyle = '#2b1b33'; g.fillRect(offsetX, offsetY, bw, bh);
+        for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+          if (grid[r][c]) continue;
+          const x = offsetX + c * s, y = offsetY + r * s;
+          box(g, x + 1, y + 1, s - 2, s - 2, 4, shade(g, x, y, x, y + s, '#3a2744', '#4a3355'));
+        }
+
+        [wallLayer, g] = makeLayer(canvasW, canvasH);
+        const top = shade(g, offsetX, offsetY, offsetX + bw, offsetY + bh, '#fffaec', '#f8e8c6', '#ecd5a8');
+        // frame around the board
+        g.fillStyle = top; g.beginPath(); g.rect(0, 0, canvasW, canvasH); g.rect(offsetX, offsetY + bh, bw, 0);
+        g.rect(offsetX + bw, offsetY, -bw, bh); g.fill();
+        for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+          if (!grid[r][c]) continue;
+          const x = offsetX + c * s, y = offsetY + r * s;
+          const n = !wall(r - 1, c), so = !wall(r + 1, c), w = !wall(r, c - 1), e = !wall(r, c + 1);
+          const rad = Math.round(s * 0.22);
+          const radii = [n && w ? rad : 0, n && e ? rad : 0, so && e ? rad : 0, so && w ? rad : 0];
+          const th = so ? s - extrude : s;
+          if (so) { // contact shadow, then extruded front face
+            g.fillStyle = shade(g, x, y + s, x, y + s + 8, 'rgba(12,4,18,0.55)', 'rgba(12,4,18,0)');
+            g.fillRect(x, y + s, s, 8);
+            box(g, x, y, s, s, radii, shade(g, x, y + th - rad, x, y + s, '#d3ad78', '#96704f'));
+          }
+          if (e) { g.fillStyle = 'rgba(12,4,18,0.28)'; g.fillRect(x + s, y + 3, 4, s - 3); }
+          box(g, x, y, s, th, radii, top);
+          // bevel: light on top and left, shade on right and lower lip
+          g.fillStyle = '#ffffff';
+          if (n) g.fillRect(x + radii[0], y, s - radii[0] - radii[1], 2);
+          if (w) g.fillRect(x, y + radii[0], 2, th - radii[0] - radii[3]);
+          g.fillStyle = '#d9bd8b';
+          if (e) g.fillRect(x + s - 2, y + radii[1], 2, th - radii[1] - radii[2]);
+          if (so) g.fillRect(x + radii[3], y + th - 1, s - radii[3] - radii[2], 1);
+        }
+
+        [tileSprite, g] = makeLayer(s, s);
+        box(g, 1, 1, s - 2, s - 2, 5, paintColor);
+        box(g, 1, 1, s - 2, s - 2, 5, shade(g, 0, 0, s, s, 'rgba(255,255,255,0.3)', 'rgba(255,255,255,0)', 'rgba(70,0,40,0.22)'));
+        g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(4, 2, s - 8, 1);
+        g.fillStyle = 'rgba(60,0,35,0.3)'; g.fillRect(4, s - 3, s - 8, 2);
+        box(g, s * 0.14, s * 0.12, s * 0.42, s * 0.16, s * 0.08, 'rgba(255,255,255,0.34)');
+
+        [boardLayer, boardG] = makeLayer(canvasW, canvasH);
+        boardG.setTransform(1, 0, 0, 1, 0, 0);
+        boardG.drawImage(floorLayer, 0, 0);
+        boardG.drawImage(wallLayer, 0, 0);
+        baked = Array.from({ length: H }, () => new Uint8Array(W));
+        layoutVersion++;
+
+        const br = s * 0.37;
+        [ballSprite, g] = makeLayer(s, s);
+        g.translate(s / 2, s / 2);
+        g.fillStyle = orb(g, -br * 0.35, -br * 0.4, br * 0.05, br,
+          [0, '#ffffff'], [0.45, '#fdf3ee'], [0.8, '#d9c3d3'], [1, '#86678a']);
+        g.beginPath(); g.arc(0, 0, br, 0, 7); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath();
+        g.ellipse(-br * 0.33, -br * 0.4, br * 0.24, br * 0.16, -0.7, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(255,220,200,0.7)'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(0, 0, br - 2, 0.35, 1.6); g.stroke();
+
+        [glowSprite, g] = makeLayer(s * 2, s * 2);
+        g.translate(s, s);
+        g.fillStyle = orb(g, 0, 0, 0, s, [0, 'rgba(255,205,70,0.95)'], [1, 'rgba(255,205,70,0)']);
+        g.fillRect(-s, -s, s * 2, s * 2);
+      }
+
+      let boardLayer, boardG, baked, layoutVersion = 0, lastSig = '', wasLive = false;
+      function bake(r, c, on) {
+        const dpr = boardLayer.width / canvasW, s = cellSize;
+        const x = offsetX + c * s, y = offsetY + r * s;
+        const x0 = Math.round(x * dpr), y0 = Math.round(y * dpr);
+        const w = Math.round((x + s) * dpr) - x0, h = Math.round((y + s) * dpr) - y0;
+        boardG.drawImage(floorLayer, x0, y0, w, h, x0, y0, w, h);
+        if (on) boardG.drawImage(tileSprite, x0, y0, w, h);
+        boardG.drawImage(wallLayer, x0, y0, w, h, x0, y0, w, h);
+        baked[r][c] = on ? 1 : 0;
+      }
+      // Skip drawing while nothing on screen is changing
+      function renderIfChanged() {
+        if (!currentLevel) return;
+        const live = particles.length > 0 || trail.length > 0 || shake > 0 || !!hintDir ||
+          painted.some((row, r) => row.some((v, c) => v && popAnim[r][c] < 1));
+        const sig = `${layoutVersion},${drawR},${drawC},${squashX},${squashY},${paintedCount},${moves}`;
+        if (live || wasLive || sig !== lastSig) renderGame();
+        wasLive = live; lastSig = sig;
+      }
+      document.addEventListener('visibilitychange', () => { lastSig = ''; });
+
+      function renderGame() {
+        if (!currentLevel) return;
+        const { H, W } = currentLevel;
+        const s = cellSize, still = calm.matches;
+
+        const popping = [];
+        for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+          const settled = !!painted[r][c] && (still || popAnim[r][c] >= 1);
+          if (settled !== !!baked[r][c]) bake(r, c, settled);
+          if (painted[r][c] && !settled) popping.push([r, c]);
+        }
+        ctx.save();
+        if (shake > 0.01 && !still) {
+          ctx.fillStyle = '#f3dfba';
+          ctx.fillRect(0, 0, canvasW, canvasH);
+          ctx.translate(Math.round((Math.random() - 0.5) * shake * 4), Math.round((Math.random() - 0.5) * shake * 4));
+        }
+        ctx.drawImage(boardLayer, 0, 0, canvasW, canvasH);
+        const dpr = wallLayer.width / canvasW;
+        for (const [r, c] of popping) {
+          const k = 1 - Math.pow(1 - popAnim[r][c], 3);
+          const size = Math.round(s * (0.5 + 0.5 * k)), off = Math.round((s - size) / 2);
+          const x = offsetX + c * s, y = offsetY + r * s;
+          ctx.globalAlpha = 0.35 + 0.65 * k;
+          ctx.drawImage(tileSprite, x + off, y + off, size, size);
+          ctx.globalAlpha = 1;
+          ctx.drawImage(wallLayer, x * dpr, y * dpr, s * dpr, s * dpr, x, y, s, s);
+        }
+
+        if (!still) for (const tr of trail) {
+          const k = tr.life / 0.14;
+          ctx.fillStyle = `rgba(255,240,225,${k * 0.35})`;
+          ctx.beginPath(); ctx.arc(tr.x, tr.y, s * 0.28 * k, 0, 7); ctx.fill();
+        }
+        for (const p of particles) {
+          const k = Math.max(0, p.life / p.maxLife);
+          ctx.globalAlpha = Math.min(1, k * 1.6);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.3 + 0.7 * k), 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        const bc = cellCenter(drawR, drawC);
+        ctx.fillStyle = 'rgba(20,6,28,0.22)';
+        for (const k of [1.15, 0.85]) {
+          ctx.beginPath(); ctx.ellipse(bc.x + 1, bc.y + s * 0.27, s * 0.32 * k, s * 0.14 * k, 0, 0, 7); ctx.fill();
+        }
+        ctx.save();
+        ctx.translate(bc.x, bc.y);
+        if (!still) ctx.scale(squashX, squashY);
+        ctx.drawImage(ballSprite, -s / 2, -s / 2, s, s);
+        ctx.restore();
+
+        if (hintDir && !moving) {
+          const pulse = still ? 0 : Math.sin(elapsed * 7);
+          const a = Math.max(17, s * 0.55);
+          ctx.translate(bc.x + hintDir.dc * (s * 0.95 + pulse * 3), bc.y + hintDir.dr * (s * 0.95 + pulse * 3));
+          ctx.globalAlpha = 0.75 + 0.25 * pulse;
+          ctx.drawImage(glowSprite, -s, -s, s * 2, s * 2);
+          ctx.globalAlpha = 1;
+          ctx.rotate(Math.atan2(hintDir.dr, hintDir.dc));
+          ctx.beginPath();
+          ctx.moveTo(a, 0); ctx.lineTo(-a * 0.6, -a * 0.75); ctx.lineTo(-a * 0.25, 0); ctx.lineTo(-a * 0.6, a * 0.75);
+          ctx.closePath();
+          ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+          ctx.fillStyle = '#f2a900'; ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // CONTROLS & WIRING
+      // ============================================================
+      playBtn.addEventListener('click', () => { audio.unlock(); startLevel(false); });
+
+      backHomeBtn.addEventListener('click', () => {
+        audio.unlock();
+        if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+        aiActive = false;
+        aiBtn.classList.remove('active');
+        onHome = true;
+        gameScreen.classList.add('hidden');
+        homeScreen.classList.remove('hidden');
+        updateHomeUI();
+      });
+
+      aiBtn.addEventListener('click', () => {
+        audio.unlock();
+        aiActive = !aiActive;
+        aiBtn.classList.toggle('active', aiActive);
+        aiCooldown = 0.08;
+        updateGameHud();
+      });
+
+      undoBtn.addEventListener('click', undoMove);
+      resetBtn.addEventListener('click', resetCurrentLevel);
+
+      hintBtn.addEventListener('click', () => {
+        audio.unlock();
+        if (!currentLevel || won) return;
+        const dir = findBestNextDir(currentLevel.grid, currentLevel.H, currentLevel.W, ballR, ballC, painted);
+        if (dir) { hintDir = dir; hintTimer = 3.2; audio.hint(); }
+      });
+
+      settingsBtn.addEventListener('click', () => {
+        sndToggle.textContent = state.sound ? 'ON' : 'OFF';
+        sndToggle.classList.toggle('on', state.sound);
+        speedToggle.textContent = state.fastRoll ? 'FAST' : 'CHILL';
+        speedToggle.classList.toggle('on', state.fastRoll);
+        settingsModal.classList.add('visible');
+      });
+      closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('visible'));
+
+      sndToggle.addEventListener('click', () => {
+        state.sound = !state.sound; audio.enabled = state.sound;
+        if (state.sound) audio.unlock();
+        sndToggle.textContent = state.sound ? 'ON' : 'OFF';
+        sndToggle.classList.toggle('on', state.sound);
+        saveState();
+      });
+
+      speedToggle.addEventListener('click', () => {
+        state.fastRoll = !state.fastRoll;
+        speedToggle.textContent = state.fastRoll ? 'FAST' : 'CHILL';
+        speedToggle.classList.toggle('on', state.fastRoll);
+        saveState();
+      });
+
+      skipLevelBtn.addEventListener('click', () => {
+        state.levels[state.diffIdx]++; saveState(); updateHomeUI();
+        settingsModal.classList.remove('visible');
+        if (!onHome) startLevel(true);
+      });
+
+      helpBtn.addEventListener('click', () => helpModal.classList.add('visible'));
+      closeHelpBtn.addEventListener('click', () => helpModal.classList.remove('visible'));
+
+      function openStats() {
+        statsBody.textContent = `Total Cleared: ${state.cleared} • Easy Lv ${state.levels[0]} • Medium Lv ${state.levels[1]} • Hard Lv ${state.levels[2]}`;
+        statsModal.classList.add('visible');
+      }
+      homeStatsBtn.addEventListener('click', openStats);
+      clearedBadge.addEventListener('click', openStats);
+      closeStatsBtn.addEventListener('click', () => statsModal.classList.remove('visible'));
+      resetProgressBtn.addEventListener('click', () => {
+        state.levels = [1, 1, 1]; state.cleared = 0; saveState(); updateHomeUI();
+        statsModal.classList.remove('visible');
+      });
+
+      gameCanvas.addEventListener('pointerdown', (ev) => {
+        audio.unlock();
+        swipeStart = { x: ev.clientX, y: ev.clientY };
+        gameCanvas.setPointerCapture(ev.pointerId);
+      });
+      gameCanvas.addEventListener('pointerup', (ev) => {
+        if (!swipeStart) return;
+        const dx = ev.clientX - swipeStart.x, dy = ev.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.hypot(dx, dy) < 16) return;
+        if (Math.abs(dx) > Math.abs(dy)) tryMove(0, dx > 0 ? 1 : -1);
+        else tryMove(dy > 0 ? 1 : -1, 0);
+      });
+      gameCanvas.addEventListener('pointercancel', () => { swipeStart = null; });
+
+      const modals = document.querySelectorAll('.modal-backdrop');
+      const closeModals = () => modals.forEach((m) => m.classList.remove('visible'));
+      modals.forEach((m) => m.addEventListener('click', (ev) => { if (ev.target === m) closeModals(); }));
+
+      window.addEventListener('keydown', (ev) => {
+        if (document.querySelector('.modal-backdrop.visible')) {
+          if (ev.code === 'Escape') closeModals();
+          return;
+        }
+        if (onHome) {
+          if (ev.code === 'Enter' || ev.code === 'Space') startLevel(false);
+          return;
+        }
+        if (['ArrowUp', 'KeyW'].includes(ev.code)) { ev.preventDefault(); tryMove(-1, 0); }
+        else if (['ArrowDown', 'KeyS'].includes(ev.code)) { ev.preventDefault(); tryMove(1, 0); }
+        else if (['ArrowLeft', 'KeyA'].includes(ev.code)) { ev.preventDefault(); tryMove(0, -1); }
+        else if (['ArrowRight', 'KeyD'].includes(ev.code)) { ev.preventDefault(); tryMove(0, 1); }
+        else if (ev.code === 'KeyZ') undoMove();
+        else if (ev.code === 'KeyR') resetCurrentLevel();
+        else if (ev.code === 'KeyH') hintBtn.click();
+      });
+
+      window.addEventListener('resize', () => { if (!onHome) layoutGameCanvas(); });
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        if (!onHome) renderIfChanged();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        updateHomeUI();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
